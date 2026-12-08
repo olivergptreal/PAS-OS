@@ -4,7 +4,7 @@ How to use this file: it lists what is NOT done yet plus a short map of the code
 
 ## Project
 - PAS-OS is a Windows-style desktop in the browser. Main file: `index.html` (repo root). Local folder: `E:\Claude\PAS OS`.
-- Repo: GitHub `Cra-Z-Gaming/PAS-OS`, branch main. NOT served by GitHub Pages: everything is fetched from raw.githubusercontent.com, so service workers and extra same-origin files can't be relied on.
+- Repo: GitHub `olivergptreal/PAS-OS`, branch main. NOT served by GitHub Pages: everything is fetched from raw.githubusercontent.com, so service workers and extra same-origin files can't be relied on.
 - Layout: `index.html`, `upd.txt` (update history shown in What's new), `apps/` (notes.js, calculator.js, clock.js, gallery.js, Terminal/terminal.js), `languages/` (list.json + python.js, javascript.js, git.js), `TEST-CHECKLIST.md` (Chromebook tests, not part of the OS).
 - Native apps get `(root, os)`; `os.sys` is built in `makeOS()` in index.html (files, folders, read/write/overwrite, launch, lang* helpers). Native apps are listed in `NATIVE` (top of index.html); an entry may have `alt` = a second link tried when the first fails (Gallery: `apps/OS/` or `apps/`). The first `url` stays the app's identity (install key).
 - Keep the user's style: plain-language comments, no mobile/touch features, no Paint app, SVG icons (add them to the `SVG` table next to `ln`).
