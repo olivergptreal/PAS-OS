@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAS AI</title>
+<style>
+:root{
+  --bg:#0e1016;--panel:#151821;--panel2:#1c202c;--line:#262b3a;--text:#e8eaf2;--dim:#8d93a8;
+  --accent:#7c5cff;--accent2:#4ade80;--user:#2a2350;--danger:#ff5c7a;--code:#0a0c12;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{display:flex;height:100%}
+/* sidebar */
+#side{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+#side.hide{display:none}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;font-weight:700;font-size:17px;letter-spacing:.3px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:13px;font-weight:800;color:#0b0d12}
+#newChat{margin:4px 12px 10px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);text-align:left}
+#newChat:hover{border-color:var(--accent)}
+#chats{flex:1;overflow:auto;padding:0 8px 8px}
+.chatItem{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:9px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.chatItem span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.chatItem:hover,.chatItem.on{background:var(--panel2);color:var(--text)}
+.chatItem button{border:0;background:none;color:var(--dim);padding:0 4px;visibility:hidden}
+.chatItem:hover button{visibility:visible}
+.chatItem button:hover{color:var(--danger)}
+#sideFoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px}
+#sideFoot button{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:13px}
+/* main */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+#top .icon{border:0;background:none;font-size:18px;padding:2px 6px;color:var(--dim)}
+#title{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill b{color:var(--accent2);font-weight:600}
+#log{flex:1;overflow:auto;padding:22px 0}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px}
+.msg{display:flex;gap:12px;margin:0 0 20px}
+.av{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.msg.user .av{background:var(--user);color:#cbbcff}
+.msg.ai .av{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0d12}
+.body{flex:1;min-width:0}
+.who{font-size:12px;color:var(--dim);margin-bottom:2px}
+.content{word-wrap:break-word}
+.content p{margin:.35em 0 .7em}
+.content ul,.content ol{margin:.3em 0 .8em;padding-left:1.4em}
+.content h1,.content h2,.content h3{margin:.8em 0 .4em;line-height:1.3}
+.content h1{font-size:1.35em}.content h2{font-size:1.2em}.content h3{font-size:1.07em}
+.content code{background:var(--code);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.content blockquote{margin:.5em 0;padding:.2em 12px;border-left:3px solid var(--accent);color:var(--dim)}
+.content a{color:#a995ff}
+.content table{border-collapse:collapse;margin:.6em 0}
+.content th,.content td{border:1px solid var(--line);padding:5px 9px}
+.pre{position:relative;margin:.6em 0 .9em;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
+.preHead{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;font-size:12px;color:var(--dim);background:#121521;border-bottom:1px solid var(--line)}
+.preHead button{border:0;background:none;color:var(--dim);font-size:12px}
+.preHead button:hover{color:var(--text)}
+.pre pre{margin:0;padding:12px;overflow:auto}
+.pre code{background:none;border:0;padding:0}
+.content img{max-width:100%;border-radius:10px;margin:.4em 0}
+.tools{display:flex;gap:4px;margin-top:4px;opacity:0;transition:.15s}
+.msg:hover .tools{opacity:1}
+.tools button{border:0;background:none;color:var(--dim);font-size:12px;padding:2px 6px;border-radius:6px}
+.tools button:hover{background:var(--panel2);color:var(--text)}
+.err{color:var(--danger)}
+.cursor::after{content:"▍";animation:blink 1s steps(2) infinite;color:var(--accent)}
+@keyframes blink{50%{opacity:0}}
+.thinking{display:inline-flex;gap:4px;padding:6px 0}
+.thinking i{width:7px;height:7px;border-radius:50%;background:var(--dim);animation:bounce 1.2s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+/* welcome */
+#welcome{text-align:center;padding:8vh 18px 0}
+#welcome .logo{width:58px;height:58px;font-size:22px;border-radius:16px;margin:0 auto 14px}
+#welcome h1{margin:0 0 6px;font-size:26px}
+#welcome p{color:var(--dim);margin:0 0 22px}
+.starters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:640px;margin:0 auto}
+.starters button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.starters button:hover{border-color:var(--accent)}
+.starters small{display:block;color:var(--dim);font-size:12px}
+/* composer */
+#composer{padding:10px 0 14px;border-top:1px solid var(--line);background:var(--bg)}
+#box{display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+#box:focus-within{border-color:var(--accent)}
+#input{flex:1;resize:none;border:0;outline:0;background:none;max-height:200px;padding:6px 0}
+#send{width:38px;height:38px;flex:none;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:17px;display:grid;place-items:center}
+#send:disabled{opacity:.4;cursor:default}
+#send.stop{background:var(--danger)}
+#hint{font-size:11.5px;color:var(--dim);text-align:center;margin-top:6px}
+/* settings modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:10}
+#modal.on{display:grid}
+.card{width:min(480px,92vw);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{margin:0 0 14px;font-size:18px}
+.field{margin:0 0 14px}
+.field label{display:block;font-size:12.5px;color:var(--dim);margin-bottom:5px}
+.field select,.field input,.field textarea{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);outline:0}
+.field textarea{min-height:80px;resize:vertical}
+.note{font-size:12px;color:var(--dim);margin-top:5px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.btn{padding:8px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.engines{display:grid;gap:8px}
+.field .engine{display:flex;margin:0;color:var(--text);font-size:13.5px;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer}
+.engine.on{border-color:var(--accent);background:#1b1830}
+.field .engine input{width:auto;flex:none;margin-top:4px}
+.engine b{display:block}
+.engine small{color:var(--dim)}
+@media (max-width:700px){#side{position:absolute;z-index:5;height:100%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><div class="logo">PAS</div>PAS AI</div>
+    <button id="newChat">＋ New chat</button>
+    <div id="chats"></div>
+    <div id="sideFoot">
+      <button id="openSettings">⚙ Settings</button>
+      <button id="clearAll">🗑 Clear all</button>
+    </div>
+  </aside>
+  <section id="main">
+    <div id="top">
+      <button class="icon" id="toggleSide" title="Show or hide chats">☰</button>
+      <div id="title">New chat</div>
+      <span class="pill" id="enginePill"></span>
+    </div>
+    <div id="log"><div class="wrap" id="msgs"></div></div>
+    <div id="composer"><div class="wrap">
+      <div id="box">
+        <textarea id="input" rows="1" placeholder="Message PAS AI…"></textarea>
+        <button id="send" title="Send">➤</button>
+      </div>
+      <div id="hint">Enter to send · Shift+Enter for a new line · AI can make mistakes, so check important stuff.</div>
+    </div></div>
+  </section>
+</div>
+
+<div id="modal"><div class="card">
+  <h2>PAS AI settings</h2>
+  <div class="field">
+    <label>AI engine</label>
+    <div class="engines">
+      <label class="engine" data-e="pollinations"><input type="radio" name="eng" value="pollinations">
+        <div><b>Quick (no account)</b><small>Works right away, nothing to sign in to. Slower, and limited to about one message every 15 seconds.</small></div></label>
+      <label class="engine" data-e="puter"><input type="radio" name="eng" value="puter">
+        <div><b>Pro (free Puter account)</b><small>Better, faster models like GPT, Claude, Gemini and Llama. The first time, a window asks you to sign in to or make a free Puter account. Each account gets its own free allowance.</small></div></label>
+    </div>
+  </div>
+  <div class="field" id="modelField">
+    <label>Model</label>
+    <select id="model"></select>
+    <input id="customModel" placeholder="or type a model id" style="margin-top:6px">
+    <div class="note" id="modelNote"></div>
+  </div>
+  <div class="field">
+    <label>Personality</label>
+    <select id="persona"></select>
+  </div>
+  <div class="field">
+    <label>Extra instructions (optional)</label>
+    <textarea id="custom" placeholder="e.g. Keep answers short. Explain code step by step."></textarea>
+  </div>
+  <div class="row"><button class="btn" id="cancelSettings">Cancel</button><button class="btn main" id="saveSettings">Save</button></div>
+</div></div>
+
+<script>
+(() => {
+// ---------- storage (never throws) ----------
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem("pas_ai_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("pas_ai_" + k, JSON.stringify(v)); } catch {} }
+};
+
+// ---------- config ----------
+const MODELS = {
+  pollinations: [["openai", "OpenAI (default)"], ["mistral", "Mistral"], ["deepseek", "DeepSeek"]],
+  puter: [["gpt-5.4-nano", "GPT-5.4 nano (fast)"], ["gpt-5.5", "GPT-5.5"], ["claude-sonnet-5-5", "Claude Sonnet 5.5"],
+          ["gemini-2.5-flash", "Gemini 2.5 Flash"], ["meta-llama/llama-3.3-70b-instruct", "Llama 3.3 70B"], ["deepseek-chat", "DeepSeek"]]
+};
+const PERSONAS = {
+  helper: ["Helper", "You are PAS AI, a friendly, clear and helpful assistant built into PAS-OS. Use Markdown. Keep answers focused."],
+  coder:  ["Coder", "You are PAS AI in coding mode, built into PAS-OS. Write clean, working code in fenced code blocks with the language named, and briefly explain it. For web stuff, prefer one self-contained HTML file."],
+  tutor:  ["Tutor", "You are PAS AI in tutor mode, built into PAS-OS. Help the user learn: explain step by step, check understanding, and give hints before full answers on homework."],
+  gamer:  ["Game buddy", "You are PAS AI in game-buddy mode, built into PAS-OS. You are upbeat and fun, and you help with game ideas, game design, tips and stories."],
+  short:  ["Short & sweet", "You are PAS AI, built into PAS-OS. Answer in as few words as possible while staying correct."]
+};
+const STARTERS = [
+  ["Make me a game", "Make a simple snake game as one HTML file I can run"],
+  ["Explain something", "Explain how black holes work like I'm 12"],
+  ["Help with homework", "Help me understand how to solve 2x + 5 = 17"],
+  ["Brainstorm", "Give me 10 ideas for a new browser game"]
+];
+
+let settings = Object.assign({ engine: "pollinations", model: { pollinations: "openai", puter: "gpt-5.4-nano" }, persona: "helper", custom: "" }, LS.get("settings", {}));
+let chats = LS.get("chats", []);          // [{id,title,msgs:[{role,content}],t}]
+let cur = LS.get("current", null);
+let busy = false, abort = null;
+
+const $ = s => document.querySelector(s);
+const msgsEl = $("#msgs"), logEl = $("#log"), input = $("#input"), sendBtn = $("#send");
+
+const save = () => { LS.set("chats", chats.slice(0, 60)); LS.set("current", cur); };
+const chat = () => chats.find(c => c.id === cur);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- tiny markdown ----------
+function md(src) {
+  const blocks = [];
+  src = src.replace(/```([\w+#.-]*)[^\n]*\n([\s\S]*?)(```|$)/g, (_, lang, code) => { blocks.push([lang, code.replace(/\n$/, "")]); return "\u0000" + (blocks.length - 1) + "\u0000"; });
+  let h = esc(src);
+  const inline = t => t
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img alt="$1" src="$2">')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+  const lines = h.split("\n"), out = [];
+  let list = null, para = [], table = [];
+  const flushP = () => { if (para.length) { out.push("<p>" + inline(para.join("<br>")) + "</p>"); para = []; } };
+  const flushL = () => { if (list) { out.push(`<${list.t}>` + list.items.map(i => "<li>" + inline(i) + "</li>").join("") + `</${list.t}>`); list = null; } };
+  const flushT = () => { if (table.length) {
+      const rows = table.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\s*\||\|\s*$/g, "").split("|"));
+      out.push("<table>" + rows.map((r, i) => "<tr>" + r.map(c => `<${i ? "td" : "th"}>${inline(c.trim())}</${i ? "td" : "th"}>`).join("") + "</tr>").join("") + "</table>"); table = []; } };
+  const flush = () => { flushP(); flushL(); flushT(); };
+  for (const ln of lines) {
+    let m;
+    if (/^\u0000\d+\u0000$/.test(ln.trim())) { flush(); out.push(ln.trim()); }
+    else if ((m = ln.match(/^(#{1,3})\s+(.*)/))) { flush(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); }
+    else if (/^\s*\|.*\|\s*$/.test(ln)) { flushP(); flushL(); table.push(ln); }
+    else if ((m = ln.match(/^\s*[-*+]\s+(.*)/))) { flushP(); flushT(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m[1]); }
+    else if ((m = ln.match(/^\s*\d+[.)]\s+(.*)/))) { flushP(); flushT(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[1]); }
+    else if ((m = ln.match(/^&gt;\s?(.*)/))) { flush(); out.push("<blockquote>" + inline(m[1]) + "</blockquote>"); }
+    else if (!ln.trim()) flush();
+    else { flushL(); flushT(); para.push(ln); }
+  }
+  flush();
+  return out.join("").replace(/\u0000(\d+)\u0000/g, (_, i) => {
+    const [lang, code] = blocks[i];
+    const runnable = /^(html?|)$/i.test(lang) && /<(html|body|canvas|script|div)/i.test(code);
+    return `<div class="pre"><div class="preHead"><span>${esc(lang || "code")}</span><span>${runnable ? '<button data-run>▶ Run</button>' : ""}<button data-copy>Copy</button></span></div><pre><code>${esc(code)}</code></pre></div>`;
+  });
+}
+
+// ---------- rendering ----------
+function renderSide() {
+  const box = $("#chats"); box.innerHTML = "";
+  chats.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "chatItem" + (c.id === cur ? " on" : "");
+    d.innerHTML = `<span>${esc(c.title || "New chat")}</span><button title="Delete">✕</button>`;
+    d.onclick = e => { if (e.target.tagName === "BUTTON") { chats = chats.filter(x => x.id !== c.id); if (cur === c.id) cur = chats[0]?.id || null; save(); renderAll(); return; } cur = c.id; save(); renderAll(); };
+    box.appendChild(d);
+  });
+}
+function msgEl(m, i) {
+  const d = document.createElement("div");
+  d.className = "msg " + (m.role === "user" ? "user" : "ai");
+  d.innerHTML = `<div class="av">${m.role === "user" ? "You" : "AI"}</div><div class="body"><div class="who">${m.role === "user" ? "You" : "PAS AI"}</div><div class="content"></div><div class="tools"></div></div>`;
+  const c = d.querySelector(".content");
+  if (m.role === "user") c.innerHTML = "<p>" + esc(m.content).replace(/\n/g, "<br>") + "</p>";
+  else if (m.error) c.innerHTML = `<p class="err">${esc(m.content)}</p>`;
+  else c.innerHTML = md(m.content);
+  const t = d.querySelector(".tools");
+  if (i !== undefined) {
+    const btn = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = fn; t.appendChild(b); };
+    btn("Copy", () => copy(m.content));
+    if (m.role === "user") btn("Edit", () => { const ch = chat(); input.value = m.content; ch.msgs = ch.msgs.slice(0, i); save(); renderAll(); grow(); input.focus(); });
+    if (m.role !== "user" && i === chat().msgs.length - 1) btn("↻ Regenerate", () => { const ch = chat(); ch.msgs.pop(); save(); renderAll(); reply(); });
+  }
+  return d;
+}
+function renderMsgs() {
+  msgsEl.innerHTML = "";
+  const c = chat();
+  $("#title").textContent = c?.title || "New chat";
+  if (!c || !c.msgs.length) {
+    msgsEl.innerHTML = `<div id="welcome"><div class="logo">PAS</div><h1>What can I help with?</h1><p>Ask anything: code, games, homework, ideas.</p><div class="starters">${STARTERS.map((s, i) => `<button data-s="${i}">${esc(s[0])}<small>${esc(s[1])}</small></button>`).join("")}</div></div>`;
+    msgsEl.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { input.value = STARTERS[b.dataset.s][1]; send(); });
+    return;
+  }
+  c.msgs.forEach((m, i) => msgsEl.appendChild(msgEl(m, i)));
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function renderPill() {
+  const e = settings.engine, m = settings.model[e];
+  $("#enginePill").innerHTML = (e === "puter" ? "Pro" : "Quick") + " · <b>" + esc((MODELS[e].find(x => x[0] === m) || [m, m])[1]) + "</b>";
+}
+const renderAll = () => { renderSide(); renderMsgs(); renderPill(); };
+
+// code block buttons
+msgsEl.addEventListener("click", e => {
+  const pre = e.target.closest(".pre"); if (!pre) return;
+  const code = pre.querySelector("code").textContent;
+  if (e.target.hasAttribute("data-copy")) { copy(code); e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1000); }
+  if (e.target.hasAttribute("data-run")) {
+    const w = window.open("", "_blank");
+    if (w) { w.document.open(); w.document.write(code); w.document.close(); }
+  }
+});
+function copy(t) { (navigator.clipboard?.writeText(t) || Promise.reject()).catch(() => { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch {} a.remove(); }); }
+
+// ---------- sending ----------
+function systemPrompt() {
+  return PERSONAS[settings.persona][1] + (settings.custom.trim() ? "\n\nExtra instructions from the user: " + settings.custom.trim() : "");
+}
+function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  let c = chat();
+  if (!c) { c = { id: Date.now().toString(36), title: "", msgs: [], t: Date.now() }; chats.unshift(c); cur = c.id; }
+  c.msgs.push({ role: "user", content: text });
+  if (!c.title) c.title = text.slice(0, 40) + (text.length > 40 ? "…" : "");
+  input.value = ""; grow(); save(); renderAll(); reply();
+}
+
+let lastPoll = 0;
+async function reply() {
+  const c = chat(); if (!c) return;
+  busy = true; setBusy();
+  const live = { role: "assistant", content: "" };
+  const el = msgEl(live); const content = el.querySelector(".content");
+  content.innerHTML = '<span class="thinking"><i></i><i></i><i></i></span>';
+  msgsEl.appendChild(el); logEl.scrollTop = logEl.scrollHeight;
+  const history = [{ role: "system", content: systemPrompt() }, ...c.msgs.filter(m => !m.error).slice(-20).map(m => ({ role: m.role, content: m.content }))];
+  let shown = 0;
+  const onText = t => {
+    live.content += t;
+    const now = performance.now();
+    if (now - shown > 40) { shown = now; content.innerHTML = md(live.content); content.classList.add("cursor"); const nearBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 120; if (nearBottom) logEl.scrollTop = logEl.scrollHeight; }
+  };
+  try {
+    abort = new AbortController();
+    if (settings.engine === "puter") await askPuter(history, onText);
+    else await askPollinations(history, onText);
+    if (!live.content.trim()) throw new Error("The AI sent back an empty answer. Try again.");
+    c.msgs.push({ role: "assistant", content: live.content });
+  } catch (err) {
+    if (err.name === "AbortError" || abort?.signal.aborted) { if (live.content) c.msgs.push({ role: "assistant", content: live.content + "\n\n*(stopped)*" }); }
+    else c.msgs.push({ role: "assistant", content: friendly(err), error: true });
+  }
+  busy = false; abort = null; save(); setBusy(); renderAll();
+}
+function friendly(err) {
+  const m = String(err && err.message || err);
+  if (/429|rate|too many/i.test(m)) return "Quick mode is busy (it allows about one message every 15 seconds). Wait a few seconds and press Regenerate, or switch to Pro in Settings.";
+  if (/Failed to fetch|NetworkError|load failed/i.test(m)) return "Couldn't reach the AI. Check your internet, or try the other engine in Settings.";
+  if (/puter/i.test(m) && /load/i.test(m)) return m;
+  return "Something went wrong: " + m;
+}
+
+// Quick engine: Pollinations (no key, no account)
+async function askPollinations(messages, onText) {
+  const wait = 15000 - (Date.now() - lastPoll);
+  if (lastPoll && wait > 0) { onText(""); await sleep(wait, abort.signal); }
+  lastPoll = Date.now();
+  const r = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: settings.model.pollinations || "openai", messages, stream: true, referrer: "pas-os" })
+  });
+  if (!r.ok) throw new Error(r.status + " " + (await r.text().catch(() => "")).slice(0, 200));
+  const type = r.headers.get("content-type") || "";
+  if (!/event-stream/.test(type)) { // some models answer all at once
+    const t = await r.text();
+    try { const j = JSON.parse(t); onText(j.choices?.[0]?.message?.content || t); } catch { onText(t); }
+    return;
+  }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim(); if (data === "[DONE]") return;
+      try { const j = JSON.parse(data); const d = j.choices?.[0]?.delta?.content; if (d) onText(d); } catch {}
+    }
+  }
+}
+const sleep = (ms, signal) => new Promise((res, rej) => { const t = setTimeout(res, ms); signal?.addEventListener("abort", () => { clearTimeout(t); rej(new DOMException("stop", "AbortError")); }); });
+
+// Pro engine: Puter.js (each user's own free Puter account, no developer key)
+let puterReady = null;
+function loadPuter() {
+  if (window.puter) return Promise.resolve();
+  return puterReady ||= new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "https://js.puter.com/v2/";
+    s.onload = () => res(); s.onerror = () => { puterReady = null; rej(new Error("Couldn't load Puter (it may be blocked on this network). Switch to Quick mode in Settings.")); };
+    document.head.appendChild(s);
+  });
+}
+async function askPuter(messages, onText) {
+  await loadPuter();
+  const stream = await puter.ai.chat(messages, { model: settings.model.puter || "gpt-5.4-nano", stream: true });
+  for await (const part of stream) {
+    if (abort.signal.aborted) throw new DOMException("stop", "AbortError");
+    if (part?.text) onText(part.text);
+  }
+}
+
+function setBusy() {
+  sendBtn.classList.toggle("stop", busy);
+  sendBtn.textContent = busy ? "■" : "➤";
+  sendBtn.title = busy ? "Stop" : "Send";
+}
+sendBtn.onclick = () => busy ? abort?.abort() : send();
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+const grow = () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; };
+input.addEventListener("input", grow);
+
+// ---------- sidebar / buttons ----------
+$("#newChat").onclick = () => { cur = null; save(); renderAll(); input.focus(); };
+$("#toggleSide").onclick = () => $("#side").classList.toggle("hide");
+$("#clearAll").onclick = () => { if (confirm("Delete all PAS AI chats?")) { chats = []; cur = null; save(); renderAll(); } };
+
+// ---------- settings ----------
+let draft;
+function fillModels() {
+  const e = draft.engine, sel = $("#model");
+  sel.innerHTML = MODELS[e].map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join("");
+  const m = draft.model[e];
+  if (MODELS[e].some(x => x[0] === m)) { sel.value = m; $("#customModel").value = ""; } else $("#customModel").value = m || "";
+  $("#modelNote").textContent = e === "puter" ? "Puter has hundreds more models. Type any model id from developer.puter.com/ai to use it." : "Quick mode uses Pollinations' free public models.";
+  document.querySelectorAll(".engine").forEach(x => { x.classList.toggle("on", x.dataset.e === e); x.querySelector("input").checked = x.dataset.e === e; });
+}
+$("#persona").innerHTML = Object.entries(PERSONAS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
+$("#openSettings").onclick = () => { draft = JSON.parse(JSON.stringify(settings)); $("#persona").value = draft.persona; $("#custom").value = draft.custom; fillModels(); $("#modal").classList.add("on"); };
+document.querySelectorAll(".engine input").forEach(r => r.onchange = () => { draft.engine = r.value; fillModels(); });
+$("#model").onchange = () => { $("#customModel").value = ""; };
+$("#cancelSettings").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); };
+$("#saveSettings").onclick = () => {
+  draft.model[draft.engine] = $("#customModel").value.trim() || $("#model").value;
+  draft.persona = $("#persona").value; draft.custom = $("#custom").value;
+  settings = draft; LS.set("settings", settings);
+  $("#modal").classList.remove("on"); renderPill();
+  if (settings.engine === "puter") loadPuter().catch(() => {});
+};
+
+if (cur && !chat()) cur = null;
+renderAll(); input.focus();
+})();
+</script>
+</body>
+</html>

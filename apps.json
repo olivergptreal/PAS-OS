@@ -10,6 +10,13 @@
    "color": "green"
   },
   {
+   "name": "PAS AI",
+   "url": "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps/PAS-AI.html",
+   "desc": "Chat with AI, no API key needed. Quick mode needs no account; Pro mode uses a free Puter account",
+   "icon": "AI",
+   "color": "green"
+  },
+  {
    "name": "PAS D.C",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Chat-DM/Chat-DM.html",
    "desc": "PAS Dm+Chat & Discord Layout",
@@ -50,20 +57,6 @@
    "desc": "super light weight chat, no roles, no images, just text",
    "icon": "BaSik",
    "color": "blue"
-  },
-  {
-   "name": "PAS AI Chat",
-   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/Core-VUS-AI",
-   "desc": "PAS AI chatbot, powered by Groq",
-   "icon": "AI",
-   "color": "violet"
-  },
-  {
-   "name": "PAS AI Assistant",
-   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-AI-Assistant",
-   "desc": "AI helper that answers questions about PAS",
-   "icon": "AI",
-   "color": "green"
   },
   {
    "name": "Nebula Chat",
