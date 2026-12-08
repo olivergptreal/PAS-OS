@@ -1,0 +1,26 @@
+{
+  "python": {
+    "name": "Python",
+    "file": "python.js",
+    "cmds": ["py", "python"],
+    "size": "about 12 MB download",
+    "desc": "Python 3 (Pyodide), input() works in recent Chrome/Edge",
+    "example": "py -c \"print(2 + 2)\""
+  },
+  "javascript": {
+    "name": "JavaScript",
+    "file": "javascript.js",
+    "cmds": ["js", "javascript"],
+    "size": "no download",
+    "desc": "JavaScript with await input(), fs.read/fs.write",
+    "example": "js -c \"console.log(2 + 2)\""
+  },
+  "git": {
+    "name": "Git",
+    "file": "git.js",
+    "cmds": ["git"],
+    "size": "no download",
+    "desc": "Clone, edit, commit, pull and push GitHub repositories (GitHub web API; push needs a token)",
+    "example": "git clone https://github.com/user/repo"
+  }
+}

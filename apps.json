@@ -1,0 +1,176 @@
+{
+ "updated": "December 8, 2026",
+ "message": "Welcome to PAS-OS!",
+ "apps": [
+  {
+   "name": "PAS Launcher",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/main/Apps/VUSL",
+   "desc": "Main game hub — V17.4",
+   "icon": "🎮",
+   "color": "green"
+  },
+  {
+   "name": "PAS D.C",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Chat-DM/Chat-DM.html",
+   "desc": "PAS Dm+Chat & Discord Layout",
+   "icon": "VDC",
+   "color": ""
+  },
+  {
+   "name": "PAS Links",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-Links",
+   "desc": "A community based linkbin, share links or just use them",
+   "icon": "Links",
+   "color": "blue"
+  },
+  {
+   "name": "Statik",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Statik/index.html",
+   "desc": "basicly instagram but it sucks",
+   "icon": "SK",
+   "color": "blue"
+  },
+  {
+   "name": "MZK PLAYA",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/MZK",
+   "desc": "Listen to music on PAS",
+   "icon": "MZK",
+   "color": "blue"
+  },
+  {
+   "name": "YouTube",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/YouTube",
+   "desc": "A remake of youtube (simplified) using api",
+   "icon": "YT",
+   "color": "rose"
+  },
+  {
+   "name": "BaSik (chat)",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/basic-chat.html",
+   "desc": "super light weight chat, no roles, no images, just text",
+   "icon": "BaSik",
+   "color": "blue"
+  },
+  {
+   "name": "PAS AI Chat",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/Core-VUS-AI",
+   "desc": "PAS AI chatbot, powered by Groq",
+   "icon": "AI",
+   "color": "violet"
+  },
+  {
+   "name": "PAS AI Assistant",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-AI-Assistant",
+   "desc": "AI helper that answers questions about PAS",
+   "icon": "AI",
+   "color": "green"
+  },
+  {
+   "name": "Nebula Chat",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/STH.html",
+   "desc": "Nebula Chat / Sal The Healer's Chat",
+   "icon": "STH",
+   "color": ""
+  },
+  {
+   "name": "Chat Room",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-Chat",
+   "desc": "Talk to people who also use PAS Hub",
+   "icon": "Chat",
+   "color": "blue"
+  },
+  {
+   "name": "PAS DM's",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-DM",
+   "desc": "add your friends and message them privately - V2",
+   "icon": "DM",
+   "color": "white"
+  },
+  {
+   "name": "PAS Scratch",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/scratch-editor/refs/heads/develop/scratch-launcher.html",
+   "desc": "Scratch editor (~200MB). Vanilla for now",
+   "icon": "SE",
+   "color": "purple"
+  }
+ ],
+ "tools": [
+  {
+   "name": "AI Code Editor",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/AI-HTML-Studio",
+   "desc": "Code editor with AI — replace, add, and delete specific lines",
+   "icon": "CE",
+   "color": "violet"
+  },
+  {
+   "name": "Code Editor",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/HTML%20Editor",
+   "desc": "Live HTML code editor with preview",
+   "icon": "CE",
+   "color": "blue"
+  },
+  {
+   "name": "GitHub",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/GitHub.html",
+   "desc": "Git api to replicate github",
+   "icon": "Git",
+   "color": "purple"
+  },
+  {
+   "name": "Timer",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/Timer",
+   "desc": "Stopwatch + countdown timer",
+   "icon": "⏰",
+   "color": "orange"
+  },
+  {
+   "name": "Local Music Player",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/vus-music-player.html",
+   "desc": "Play your own music files locally",
+   "icon": "LMP",
+   "color": "rose"
+  },
+  {
+   "name": "File + Folder Viewer",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/File%20Viewer",
+   "desc": "Browse your local files and folders",
+   "icon": "FV",
+   "color": "lime"
+  },
+  {
+   "name": "Notes",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/Notes",
+   "desc": "Keep text saved easily in your browser",
+   "icon": "📝",
+   "color": "amber"
+  },
+  {
+   "name": "Image to Base64",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/Image-2-Base64",
+   "desc": "Turn an image into Base64 so you can paste it into your code",
+   "icon": "B64",
+   "color": "green"
+  },
+  {
+   "name": "Share Larger Messages",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/CodeShare.html",
+   "desc": "send messages up to 200K Chars MAX for 3 hours",
+   "icon": "CS",
+   "color": ""
+  },
+  {
+   "name": "Ricky's Sketchboard",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/RickySketchboard",
+   "desc": "draw n shi - made with ricky love",
+   "icon": "RSB",
+   "color": ""
+  },
+  {
+   "name": "PAS Calendar",
+   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/VUS-Calendar.html",
+   "desc": "a calander made by Ricky #767280",
+   "icon": "",
+   "color": ""
+  }
+ ]
+}
