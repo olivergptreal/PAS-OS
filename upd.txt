@@ -1,3 +1,9 @@
+12.8.2026 5:15 PM
+- New apps: Paint, Weather, Calendar, Camera, Voice Recorder, Sticky Notes and System Info. Open them from the Start menu.
+- New games: Minesweeper, Solitaire and 2048.
+- New: OUS AI and OUS Code Studio. Chat with AI and get help with code, with no API key needed.
+- New: OUS-OS.html, the whole OS in one file. Its built-in apps work even without the internet.
+
 12.6.2026 2:41 AM
 - New: you can drop a whole folder from your computer onto the Desktop, onto a folder icon or into an open folder window. It keeps everything inside it, including sub-folders and empty ones. If a folder with that name is already there, the new one gets a number, like Photos (2). A short message tells you how many files were added.
 - New: when you drop or move two or more files at once, a question appears first: Add all files (or Move all files), Add as a folder (or Move as a folder), or Cancel. The spot where you let go is remembered while the question is open. "As a folder" makes a new folder there, puts everything inside it and lets you type its name right away. Cancel leaves everything where it was.
