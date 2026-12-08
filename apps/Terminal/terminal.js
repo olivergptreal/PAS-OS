@@ -1,4 +1,4 @@
-// PAS Terminal: a small command line for PAS-OS (native app, uses os.sys from the OS).
+// OUS Terminal: a small command line for OUS-OS (native app, uses os.sys from the OS).
 export default {
   open(root, os) {
     const sys = os.sys;
@@ -14,7 +14,7 @@ export default {
 .trm .sg{padding:0 10px 8px;display:flex;flex-direction:column}.trm .sg div{padding:2px 8px;color:#aaa;cursor:pointer}.trm .sg div.b{color:#fff;background:#262626}.trm .sg div:hover{background:#333}.trm .sg small{color:#777;margin-left:8px}
 .trm .cb{margin:6px 0;border:1px solid #333;background:#141414;white-space:normal}.trm .cbh{display:flex;gap:6px;align-items:center;padding:4px 8px;background:#1f1f1f;font-size:12px}
 .trm .cbh span{flex:1;color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trm .cb pre{margin:0;padding:8px;overflow:auto;white-space:pre;color:#d4d4d4}.trm .cb pre.sm{max-height:220px}
-</style><div class="trm"><div class="tb"><span>PAS Terminal</span><button data-a="stop" style="display:none">Stop</button><button data-a="out">Hide output</button><button data-a="clr">Clear</button></div><div class="to"></div><div class="tln"><span class="pr"></span><div class="tw"><div class="gh"></div><input class="tin" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div><div class="sg"></div></div>`;
+</style><div class="trm"><div class="tb"><span>OUS Terminal</span><button data-a="stop" style="display:none">Stop</button><button data-a="out">Hide output</button><button data-a="clr">Clear</button></div><div class="to"></div><div class="tln"><span class="pr"></span><div class="tw"><div class="gh"></div><input class="tin" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div><div class="sg"></div></div>`;
     const $ = s => root.querySelector(s), out = $(".to"), inp = $(".tin"), gh = $(".gh"), sg = $(".sg");
     let cwd = null, last = "", hist = [], hi = 0, cands = [], aliases = {};
     let cur = null, lastText = "", busy = false; // cur = the current prompt line's group: its element and the output text it produced
@@ -81,7 +81,7 @@ export default {
       { n: ["copy"], d: "Copy the latest output to the clipboard. With | it copies every output from that line.", ex: "ls | copy" },
       { n: ["paste"], d: "Paste the clipboard into the input line. The browser may ask for permission.", ex: "paste" },
       { n: ["ver", "version"], d: "Show the version you are running and the latest one. Add notify to also pop up a notification.", ex: "ver notify" },
-      { n: ["sys-upd", "system-update"], d: "Download the latest PAS-OS and load it in this tab. Open windows come back. Add force to reinstall.", ex: "sys-upd" },
+      { n: ["sys-upd", "system-update"], d: "Download the latest OUS-OS and load it in this tab. Open windows come back. Add force to reinstall.", ex: "sys-upd" },
       { n: ["theme"], d: "Switch between dark and light.", ex: "theme dark" },
       { n: ["lock"], d: "Lock the screen (needs a password in Settings).", ex: "lock" },
       { n: ["sleep"], d: "Black out the screen until you click or press a key.", ex: "sleep" },
@@ -96,7 +96,7 @@ export default {
       { n: ["echo"], d: "Print some text. Handy between | commands.", ex: "echo Hello" },
       { n: ["wait"], d: "Pause for up to 60 seconds. Handy between | commands.", ex: "execute Notes | wait 2 | execute Gallery" },
       { n: ["history"], d: "Show the commands you typed in this window.", ex: "history" },
-      { n: ["restart"], d: "Close everything and restart PAS-OS without reloading the page.", ex: "restart" },
+      { n: ["restart"], d: "Close everything and restart OUS-OS without reloading the page.", ex: "restart" },
       { n: ["pwd"], d: "Show which folder you are in.", ex: "pwd" },
       { n: ["site", "website"], d: "Open a folder as a website: its index.html is shown with the css, js and images that sit next to it. Without a name it uses the current folder. (open <folder> opens a folder in File Explorer instead.)", ex: "site mysite" },
       { n: ["package", "vexe"], d: "Pack a folder into one .vexe program, made next to the folder (it needs an index.html). Run it later with: run name.vexe", ex: "package mygame" },
@@ -106,7 +106,7 @@ export default {
       { n: ["tree"], d: "Show a folder and everything inside it as an indented list. Without a name it shows the current folder.", ex: "tree Projects" },
       { n: ["grep"], d: "Search the text inside files for a word. Give a file name to search just that file, or leave it out to search every file here.", ex: "grep hello notes.txt" },
       { n: ["date", "time"], d: "Show today's date and the time.", ex: "date" },
-      { n: ["whoami"], d: "Show who is signed in and which PAS-OS version this is.", ex: "whoami" },
+      { n: ["whoami"], d: "Show who is signed in and which OUS-OS version this is.", ex: "whoami" },
       { n: ["alias"], d: "Make your own short name for a command. Lasts until this Terminal window is closed. alias on its own lists them, alias -d name removes one. A shortcut can't contain |.", ex: "alias ll ls" },
       { n: ["languages", "lang"], d: "List the languages you can install and which ones are installed.", ex: "languages" },
       { n: ["install"], d: "Download and install a language. After the one-time download it works offline.", ex: "install python" },
@@ -131,7 +131,7 @@ export default {
     } };
 
     // ---------- languages: install python, then py file.py (the language file comes from the OS repo's languages/ folder) ----------
-    const LANG_OK = !!sys.langs; // older PAS-OS versions don't have the language helpers yet
+    const LANG_OK = !!sys.langs; // older OUS-OS versions don't have the language helpers yet
     let langList = null, runH = null, statusEl = null, inputWait = null; const mods = {};
     const getList = async () => { if (langList) return langList; const r = await fetch(sys.langBase() + "list.json", { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return langList = await r.json(); };
     if (LANG_OK) getList().catch(() => {});
@@ -209,7 +209,7 @@ export default {
       return f;
     };
     const cmds = {
-      help: () => print("commands           open a window with every command and an example\nls                 list this folder\ncd <folder|..|/>   change folder\ncat <file>         show a file in a code bubble\nedit <file>        open a file in Notepad\nmkdir <name>       new folder\nrm <name>          move to the Recycle Bin\nexecute <name>     open an app, file or folder here (\\name searches everywhere)\nkill <name>        force-close an open program\nfetch <link>       show text from a link (raw GitHub works)\nsave <name>        save the last fetched text as a file here\ncopy / paste       copy the latest output / paste the clipboard into the input\nver                show the version and the latest one\nsys-upd            update PAS-OS in this tab\ncmd1 | cmd2        run several commands in one line\ncp / mv / rename   copy, move or rename a file or folder here\nfind <text>        search names in every folder\nrun <path>         run a .vsh shortcut (shows its output) or a .vexe program\necho / wait / history / restart\npwd / touch / tree      where you are, new empty file, folder outline\nsite [folder]      open a folder as a website (its index.html)\npackage <folder>   pack a folder into one .vexe program (also: vexe)\nunpack <file>      turn a .vexe back into a folder to edit\ndetails <file>     show what is inside a .vexe\ngrep <text> [file] search inside files\ndate / whoami      date and time, who and which version\nalias <name> <cmd> your own short command\npy <file> / js <file>  run a Python or JavaScript file (after install)\ninstall / languages  add a language like Python or JavaScript\ntheme dark|light   lock   sleep   notify <text>   clear   exit"),
+      help: () => print("commands           open a window with every command and an example\nls                 list this folder\ncd <folder|..|/>   change folder\ncat <file>         show a file in a code bubble\nedit <file>        open a file in Notepad\nmkdir <name>       new folder\nrm <name>          move to the Recycle Bin\nexecute <name>     open an app, file or folder here (\\name searches everywhere)\nkill <name>        force-close an open program\nfetch <link>       show text from a link (raw GitHub works)\nsave <name>        save the last fetched text as a file here\ncopy / paste       copy the latest output / paste the clipboard into the input\nver                show the version and the latest one\nsys-upd            update OUS-OS in this tab\ncmd1 | cmd2        run several commands in one line\ncp / mv / rename   copy, move or rename a file or folder here\nfind <text>        search names in every folder\nrun <path>         run a .vsh shortcut (shows its output) or a .vexe program\necho / wait / history / restart\npwd / touch / tree      where you are, new empty file, folder outline\nsite [folder]      open a folder as a website (its index.html)\npackage <folder>   pack a folder into one .vexe program (also: vexe)\nunpack <file>      turn a .vexe back into a folder to edit\ndetails <file>     show what is inside a .vexe\ngrep <text> [file] search inside files\ndate / whoami      date and time, who and which version\nalias <name> <cmd> your own short command\npy <file> / js <file>  run a Python or JavaScript file (after install)\ninstall / languages  add a language like Python or JavaScript\ntheme dark|light   lock   sleep   notify <text>   clear   exit"),
       commands: () => { sys.launch(listApp); },
       clear: () => { out.innerHTML = ""; if (cur) { cur.el = document.createElement("div"); out.appendChild(cur.el); } },
       ls: () => { const h = here(), fo = cwd ? h.f : h.f.filter(f => !f.home); if (!fo.length && !h.n.length) return print("(empty)", "dim"); fo.forEach(f => print(f.name + "/", "dir")); h.n.forEach(f => print(f.name)); }, // Downloads and Documents are not listed on the Desktop; cd Downloads still works
@@ -252,7 +252,7 @@ export default {
         print("Version-" + sys.version()); const l = await sys.latest();
         print("Latest-" + (l || "unknown (couldn't reach the update file)"));
         if (l && l !== sys.version()) print("Run sys-upd to update.", "dim", false);
-        if (a.toLowerCase() === "notify") os.notify("PAS-OS version", `Version-${sys.version()} · Latest-${l || "unknown"}`);
+        if (a.toLowerCase() === "notify") os.notify("OUS-OS version", `Version-${sys.version()} · Latest-${l || "unknown"}`);
       },
       "sys-upd": async a => { print("Checking for updates...", "dim", false); const m = await sys.update(a.toLowerCase() === "force"); if (m) print(m); },
       theme: a => { if (a !== "dark" && a !== "light") return print("Usage: theme dark|light", "err"); sys.theme(a); },
@@ -361,7 +361,7 @@ export default {
         if (skipped) print(`Skipped ${skipped} file${skipped === 1 ? "" : "s"} over 2 MB.`, "dim");
       },
       date: () => { const d = new Date(); print(d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) + "  " + d.toLocaleTimeString()); },
-      whoami: () => print((sessionStorage.getItem("vos_guest") === "1" ? "Guest (temporary, nothing is kept)" : userN()) + " · PAS-OS " + sys.version()),
+      whoami: () => print((sessionStorage.getItem("vos_guest") === "1" ? "Guest (temporary, nothing is kept)" : userN()) + " · OUS-OS " + sys.version()),
       alias: a => {
         if (!a) { const k = Object.keys(aliases); return k.length ? k.forEach(n => print(`${n} = ${aliases[n]}`)) : print("(no aliases yet. Try: alias ll ls)", "dim"); }
         const p = a.split(/\s+/);
@@ -375,14 +375,14 @@ export default {
       },
       exit: () => { stopRun(); os.close(); },
       languages: async () => {
-        if (!LANG_OK) return print("This needs a newer PAS-OS. Run sys-upd first.", "err");
+        if (!LANG_OK) return print("This needs a newer OUS-OS. Run sys-upd first.", "err");
         let list; try { list = await getList(); } catch { return print("Couldn't load the language list (offline?).", "err"); }
         const have = installedLangs();
         Object.keys(list).forEach(id => print(`${id}  ${list[id].name}  ${have[id] ? "(installed)" : "(" + (list[id].size || "not installed") + ")"}  ${list[id].desc || ""}`));
         print("Install one with: install <name>", "dim", false);
       },
       install: async a => {
-        if (!LANG_OK) return print("This needs a newer PAS-OS. Run sys-upd first.", "err");
+        if (!LANG_OK) return print("This needs a newer OUS-OS. Run sys-upd first.", "err");
         let list; try { list = await getList(); } catch { return print("Couldn't load the language list (offline?).", "err"); }
         const id = (a || "").toLowerCase().trim(), e = list[id];
         if (!e) return print((id ? `No language named "${a}". ` : "Usage: install <language>. ") + "Available: " + Object.keys(list).join(", "), "err");
@@ -465,8 +465,8 @@ export default {
     $(".trm").onclick = e => { if (!e.target.closest("button,.cb,.sg") && !getSelection().toString()) inp.focus(); };
     // "Run in Terminal" (right-click on a .py or .js file) sends jobs here: { dir, cmd, lang }. "Open in Terminal" sends { dir } only.
     const takeQueue = async () => {
-      if (!root.isConnected) return window.removeEventListener("pas-term-run", takeQueue); // this Terminal was closed
-      const q = window.__pasTermQ || [];
+      if (!root.isConnected) return window.removeEventListener("ous-term-run", takeQueue); // this Terminal was closed
+      const q = window.__ousTermQ || [];
       while (q.length) {
         const j = q.shift();
         if (runH || busy) { print("Busy. Stop the running program first.", "err", false); continue; }
@@ -477,8 +477,8 @@ export default {
         await inp.onkeydown({ key: "Enter", ctrlKey: false, preventDefault() {} }); // same as typing the command and pressing Enter
       }
     };
-    window.addEventListener("pas-term-run", takeQueue);
-    print("PAS Terminal. Type help for commands, or commands for the full list.", "dim"); prompt(); inp.focus();
+    window.addEventListener("ous-term-run", takeQueue);
+    print("OUS Terminal. Type help for commands, or commands for the full list.", "dim"); prompt(); inp.focus();
     takeQueue(); // a job may already be waiting (the Terminal was opened by Run in Terminal)
   }
 };

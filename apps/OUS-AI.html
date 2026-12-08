@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PAS AI</title>
+<title>OUS AI</title>
 <style>
 :root{
   --bg:#0e1016;--panel:#151821;--panel2:#1c202c;--line:#262b3a;--text:#e8eaf2;--dim:#8d93a8;
@@ -116,7 +116,7 @@ button{cursor:pointer}
 <body>
 <div id="app">
   <aside id="side">
-    <div class="brand"><div class="logo">PAS</div>PAS AI</div>
+    <div class="brand"><div class="logo">OUS</div>OUS AI</div>
     <button id="newChat">＋ New chat</button>
     <div id="chats"></div>
     <div id="sideFoot">
@@ -133,7 +133,7 @@ button{cursor:pointer}
     <div id="log"><div class="wrap" id="msgs"></div></div>
     <div id="composer"><div class="wrap">
       <div id="box">
-        <textarea id="input" rows="1" placeholder="Message PAS AI…"></textarea>
+        <textarea id="input" rows="1" placeholder="Message OUS AI…"></textarea>
         <button id="send" title="Send">➤</button>
       </div>
       <div id="hint">Enter to send · Shift+Enter for a new line · AI can make mistakes, so check important stuff.</div>
@@ -142,7 +142,7 @@ button{cursor:pointer}
 </div>
 
 <div id="modal"><div class="card">
-  <h2>PAS AI settings</h2>
+  <h2>OUS AI settings</h2>
   <div class="field">
     <label>AI engine</label>
     <div class="engines">
@@ -173,8 +173,8 @@ button{cursor:pointer}
 (() => {
 // ---------- storage (never throws) ----------
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem("pas_ai_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("pas_ai_" + k, JSON.stringify(v)); } catch {} }
+  get(k, d) { try { const v = localStorage.getItem("ous_ai_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ous_ai_" + k, JSON.stringify(v)); } catch {} }
 };
 
 // ---------- config ----------
@@ -184,11 +184,11 @@ const MODELS = {
           ["gemini-2.5-flash", "Gemini 2.5 Flash"], ["meta-llama/llama-3.3-70b-instruct", "Llama 3.3 70B"], ["deepseek-chat", "DeepSeek"]]
 };
 const PERSONAS = {
-  helper: ["Helper", "You are PAS AI, a friendly, clear and helpful assistant built into PAS-OS. Use Markdown. Keep answers focused."],
-  coder:  ["Coder", "You are PAS AI in coding mode, built into PAS-OS. Write clean, working code in fenced code blocks with the language named, and briefly explain it. For web stuff, prefer one self-contained HTML file."],
-  tutor:  ["Tutor", "You are PAS AI in tutor mode, built into PAS-OS. Help the user learn: explain step by step, check understanding, and give hints before full answers on homework."],
-  gamer:  ["Game buddy", "You are PAS AI in game-buddy mode, built into PAS-OS. You are upbeat and fun, and you help with game ideas, game design, tips and stories."],
-  short:  ["Short & sweet", "You are PAS AI, built into PAS-OS. Answer in as few words as possible while staying correct."]
+  helper: ["Helper", "You are OUS AI, a friendly, clear and helpful assistant built into OUS-OS. Use Markdown. Keep answers focused."],
+  coder:  ["Coder", "You are OUS AI in coding mode, built into OUS-OS. Write clean, working code in fenced code blocks with the language named, and briefly explain it. For web stuff, prefer one self-contained HTML file."],
+  tutor:  ["Tutor", "You are OUS AI in tutor mode, built into OUS-OS. Help the user learn: explain step by step, check understanding, and give hints before full answers on homework."],
+  gamer:  ["Game buddy", "You are OUS AI in game-buddy mode, built into OUS-OS. You are upbeat and fun, and you help with game ideas, game design, tips and stories."],
+  short:  ["Short & sweet", "You are OUS AI, built into OUS-OS. Answer in as few words as possible while staying correct."]
 };
 const STARTERS = [
   ["Make me a game", "Make a simple snake game as one HTML file I can run"],
@@ -260,7 +260,7 @@ function renderSide() {
 function msgEl(m, i) {
   const d = document.createElement("div");
   d.className = "msg " + (m.role === "user" ? "user" : "ai");
-  d.innerHTML = `<div class="av">${m.role === "user" ? "You" : "AI"}</div><div class="body"><div class="who">${m.role === "user" ? "You" : "PAS AI"}</div><div class="content"></div><div class="tools"></div></div>`;
+  d.innerHTML = `<div class="av">${m.role === "user" ? "You" : "AI"}</div><div class="body"><div class="who">${m.role === "user" ? "You" : "OUS AI"}</div><div class="content"></div><div class="tools"></div></div>`;
   const c = d.querySelector(".content");
   if (m.role === "user") c.innerHTML = "<p>" + esc(m.content).replace(/\n/g, "<br>") + "</p>";
   else if (m.error) c.innerHTML = `<p class="err">${esc(m.content)}</p>`;
@@ -279,7 +279,7 @@ function renderMsgs() {
   const c = chat();
   $("#title").textContent = c?.title || "New chat";
   if (!c || !c.msgs.length) {
-    msgsEl.innerHTML = `<div id="welcome"><div class="logo">PAS</div><h1>What can I help with?</h1><p>Ask anything: code, games, homework, ideas.</p><div class="starters">${STARTERS.map((s, i) => `<button data-s="${i}">${esc(s[0])}<small>${esc(s[1])}</small></button>`).join("")}</div></div>`;
+    msgsEl.innerHTML = `<div id="welcome"><div class="logo">OUS</div><h1>What can I help with?</h1><p>Ask anything: code, games, homework, ideas.</p><div class="starters">${STARTERS.map((s, i) => `<button data-s="${i}">${esc(s[0])}<small>${esc(s[1])}</small></button>`).join("")}</div></div>`;
     msgsEl.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { input.value = STARTERS[b.dataset.s][1]; send(); });
     return;
   }
@@ -360,7 +360,7 @@ async function askPollinations(messages, onText) {
   lastPoll = Date.now();
   const r = await fetch("https://text.pollinations.ai/openai", {
     method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: settings.model.pollinations || "openai", messages, stream: true, referrer: "pas-os" })
+    body: JSON.stringify({ model: settings.model.pollinations || "openai", messages, stream: true, referrer: "ous-os" })
   });
   if (!r.ok) throw new Error(r.status + " " + (await r.text().catch(() => "")).slice(0, 200));
   const type = r.headers.get("content-type") || "";
@@ -416,7 +416,7 @@ input.addEventListener("input", grow);
 // ---------- sidebar / buttons ----------
 $("#newChat").onclick = () => { cur = null; save(); renderAll(); input.focus(); };
 $("#toggleSide").onclick = () => $("#side").classList.toggle("hide");
-$("#clearAll").onclick = () => { if (confirm("Delete all PAS AI chats?")) { chats = []; cur = null; save(); renderAll(); } };
+$("#clearAll").onclick = () => { if (confirm("Delete all OUS AI chats?")) { chats = []; cur = null; save(); renderAll(); } };
 
 // ---------- settings ----------
 let draft;

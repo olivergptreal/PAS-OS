@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PAS-OS</title>
+<title>OUS-OS</title>
 <style>
 :root{--bg:#000;--el:#202020;--card:#2b2b2b;--hover:#3a3a3a;--bd:#3d3d3d;--fg:#fff;--mute:#a6a6a6;--dim:#767676;--ac:#0078d7;--ac2:#4cc2ff;--danger:#e81123;--tb:40px;--font:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:Consolas,'JetBrains Mono',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -348,7 +348,7 @@ html[data-tb=right] #toasts{right:calc(var(--tbv) + 12px);bottom:12px}
 </style>
 </head>
 <body>
-<div id="boot"><div class="win-logo"><i></i><i></i><i></i><i></i></div><div class="spin"></div><div id="bootTitle">PAS-OS</div><div id="bootLog"></div></div>
+<div id="boot"><div class="win-logo"><i></i><i></i><i></i><i></i></div><div class="spin"></div><div id="bootTitle">OUS-OS</div><div id="bootLog"></div></div>
 <div id="desktop"><div id="dw" class="lk-f"></div><div id="icons"></div><div id="snap"></div></div>
 <div id="start"><div class="st-rail"></div><div class="st-l"><input id="startQ" placeholder="Type here to search" autocomplete="off"><div id="startList"></div></div><div class="st-r"><h3>Apps</h3><div id="tiles"></div></div></div>
 <div id="ctx"></div>
@@ -382,7 +382,7 @@ const NATIVE = [
   { name: "Calculator", url: OS_REPO + "apps/calculator.js", desc: "Standard and scientific calculator with history", icon: "svg:calculator", color: "blue", category: "tools", type: "native" },
   { name: "Clock", url: OS_REPO + "apps/clock.js", desc: "World clocks, timer, stopwatch and alarms", icon: "svg:clock", color: "cyan", category: "tools", type: "native" }
 ];
-const SEED = ["Notes", "PAS Launcher", "PAS AI"]; // installed on first run
+const SEED = ["Notes", "OUS Launcher", "OUS AI"]; // installed on first run
 // "What's new" is read from upd.txt in the OS repo (newest version at the top).
 
 // ===================== HELPERS =====================
@@ -946,7 +946,7 @@ let bypassLimit = false, settingsStart = "home", settingsNav = null;
 function winDialog(msg, buttons, title) { // resolves with the chosen button's value; Esc picks the last button
   return new Promise(res => {
     const o = document.createElement("div"); o.className = "dlg";
-    o.innerHTML = `<div class="dlgb"><div class="dlgt">${esc(title || getSettings().site || "PAS-OS")}</div><div class="dlgm"><p>${esc(msg).replace(/\n/g, "<br>")}</p></div><div class="dlgf">${buttons.map(([l, v, c], i) => `<button data-i="${i}" class="${c || ""}">${esc(l)}</button>`).join("")}</div></div>`;
+    o.innerHTML = `<div class="dlgb"><div class="dlgt">${esc(title || getSettings().site || "OUS-OS")}</div><div class="dlgm"><p>${esc(msg).replace(/\n/g, "<br>")}</p></div><div class="dlgf">${buttons.map(([l, v, c], i) => `<button data-i="${i}" class="${c || ""}">${esc(l)}</button>`).join("")}</div></div>`;
     const finish = v => { document.removeEventListener("keydown", kd, true); o.remove(); res(v); };
     const kd = e => { if (e.key === "Escape") { e.stopPropagation(); finish(buttons[buttons.length - 1][1]); } };
     o.onclick = e => { const b = e.target.closest("button"); if (b) finish(buttons[b.dataset.i][1]); };
@@ -959,7 +959,7 @@ const winAlert = msg => winDialog(msg, [["OK", true]]);
 function winPrompt(msg, def = "", title) { // a small box with a text field; resolves with the typed text, or null when cancelled
   return new Promise(res => {
     const o = document.createElement("div"); o.className = "dlg";
-    o.innerHTML = `<div class="dlgb"><div class="dlgt">${esc(title || getSettings().site || "PAS-OS")}</div><div class="dlgm"><p>${esc(msg).replace(/\n/g, "<br>")}</p><input style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;background:rgba(128,128,128,.15);color:inherit;border:1px solid var(--bd)"></div><div class="dlgf"><button data-v="1">OK</button><button data-v="0">Cancel</button></div></div>`;
+    o.innerHTML = `<div class="dlgb"><div class="dlgt">${esc(title || getSettings().site || "OUS-OS")}</div><div class="dlgm"><p>${esc(msg).replace(/\n/g, "<br>")}</p><input style="width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:8px;background:rgba(128,128,128,.15);color:inherit;border:1px solid var(--bd)"></div><div class="dlgf"><button data-v="1">OK</button><button data-v="0">Cancel</button></div></div>`;
     const inp = o.querySelector("input"); inp.value = def;
     const finish = v => { document.removeEventListener("keydown", kd, true); o.remove(); res(v); };
     const kd = e => { if (e.key === "Escape") { e.stopPropagation(); finish(null); } else if (e.key === "Enter" && e.target === inp) { e.stopPropagation(); finish(inp.value); } };
@@ -998,14 +998,14 @@ const folders = () => { const a = LS("folders", []); return VXD.length ? a.conca
 const sameDir = (x, d) => (x.parent || null) === d && !(d === null && x.home); // Downloads and Documents (x.home) are not on the Desktop
 const usage = () => fmeta().reduce((n, f) => n + (f.size || 0), 0) + getBin().files.reduce((n, f) => n + (f.size || 0), 0) + Object.values(metaAll()).reduce((n, m) => n + (m.size || 0), 0);
 const limitBytes = () => (getSettings().limitMB || 512) * 1048576;
-// ----- how much this whole site really stores. usage() only counts PAS-OS's own files and apps (that is what the limit is about); games and other pages on this site keep their own saves, and runtimes like Python live in the browser cache, so the browser's own number is shown next to it -----
+// ----- how much this whole site really stores. usage() only counts OUS-OS's own files and apps (that is what the limit is about); games and other pages on this site keep their own saves, and runtimes like Python live in the browser cache, so the browser's own number is shown next to it -----
 async function siteStore() { // the browser's estimate for everything this site keeps (null when the browser can't say)
   try { const e = await navigator.storage.estimate(), d = e.usageDetails || {}; return { usage: e.usage || 0, quota: e.quota || 0, idb: d.indexedDB, caches: d.caches }; } catch { return null; }
 }
 const lsBytes = () => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null) n += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch { /* storage blocked */ } return n; };
 const valSize = (v, d = 0) => v == null ? 0 : typeof v === "string" ? v.length * 2 : typeof v === "number" ? 8 : typeof v === "boolean" ? 4 : v instanceof Blob ? v.size : v instanceof ArrayBuffer ? v.byteLength : ArrayBuffer.isView(v) ? v.byteLength : d > 6 ? 0 : v instanceof Map ? [...v].reduce((n, [a, b]) => n + valSize(a, d + 1) + valSize(b, d + 1), 0) : v instanceof Set ? [...v].reduce((n, a) => n + valSize(a, d + 1), 0) : typeof v === "object" ? Object.keys(v).reduce((n, k) => n + k.length * 2 + valSize(v[k], d + 1), 0) : 0; // rough size of one saved value
 let siteMeas = null; // { dbs: [{ name, size, rows }] } after "Measure saved data" in Settings
-async function measureSite(onStep) { // reads every database of the other pages on this site (not PAS-OS's own) and adds up the sizes. Slow for big saves, so it only runs when asked
+async function measureSite(onStep) { // reads every database of the other pages on this site (not OUS-OS's own) and adds up the sizes. Slow for big saves, so it only runs when asked
   const out = []; let names = [];
   try { names = ((await indexedDB.databases()) || []).map(d => d.name).filter(n => n && !/^vos/.test(n)); } catch { /* older browsers can't list databases */ }
   for (const name of names) {
@@ -1452,7 +1452,7 @@ let sysTree = null, sysP = null; // the OS's own files, listed from the repo onc
 function loadSys() { return sysTree ? Promise.resolve(sysTree) : sysP || (sysP = loadSys2()); }
 async function loadSys2() {
   try {
-    const r = await fetch("https://api.github.com/repos/olivergptreal/PAS-OS/git/trees/main?recursive=1");
+    const r = await fetch("https://api.github.com/repos/Cra-Z-Gaming/OUS-OS/git/trees/main?recursive=1");
     if (!r.ok) throw new Error(r.status);
     sysTree = (await r.json()).tree.filter(x => x.type === "blob" && !x.path.split("/").some(s => s[0] === ".")).map(x => ({ path: x.path, size: x.size || 0 }));
   } catch (e) { // offline or rate-limited: show the files we know about
@@ -1489,7 +1489,7 @@ const vmGone = () => { try { return JSON.parse(window.__VM.overlay[VM_DEL] || "[
 const vmSetGone = l => { if (l.length) window.__VM.overlay[VM_DEL] = JSON.stringify(l); else delete window.__VM.overlay[VM_DEL]; };
 const vmIsBase = p => (!!sysTree && sysTree.some(x => x.path === p)) || (p.startsWith("apps-edited/") && vmApps().some(a => vmAppPath(a) === p)); // does a default copy exist to go back to?
 function vmSync(path) { // tells the manager window to keep the edits, and refreshes a cached app whose file was just changed
-  try { parent.postMessage({ pas: "vm-overlay", overlay: window.__VM.overlay }, "*"); } catch {}
+  try { parent.postMessage({ ous: "vm-overlay", overlay: window.__VM.overlay }, "*"); } catch {}
   if (path) catalog.filter(a => a.url && vmAppPath(a) === path).forEach(a => updateApp(a));
 }
 function vmList() { // what C:\System shows inside the VM: the repo's files with the edits applied
@@ -1902,7 +1902,7 @@ async function vmBuild(overlay, extra) { // fetches the repo's index.html and bu
   return URL.createObjectURL(new Blob([buildVmHtml(await r.text(), overlay, extra)], { type: "text/html" }));
 }
 // ----- Virtual Machine, steps 2e + 2f: Export / Import of an OS file, with checks. An imported OS is untrusted: it is only ever text, nothing in it is run outside the sandboxed iframe, and the sandbox (no allow-same-origin) is what keeps it away from the real data, not these checks -----
-const VM_FORMAT = "pas-os-vm", VM_EXTS = [".js", ".html", ".css", ".json", ".txt", ".md"], VM_FILE_MAX = 16 * 1048576; // text file types only
+const VM_FORMAT = "ous-os-vm", VM_EXTS = [".js", ".html", ".css", ".json", ".txt", ".md"], VM_FILE_MAX = 16 * 1048576; // text file types only
 const vmDelOk = t => { try { const l = JSON.parse(t); return Array.isArray(l) && l.length <= 500 && l.every(s => typeof s === "string" && vmPathOk(s)); } catch { return false; } }; // the reserved ".vm-deleted" entry must be a plain list of paths
 function vmExport(overlay) { // the edited system files as one .json text (only what differs from the default OS; everything else always comes from the repo)
   return JSON.stringify({ format: VM_FORMAT, version: 1, saved: new Date().toISOString(), files: cleanOverlay(overlay) }, null, 1);
@@ -1911,7 +1911,7 @@ function vmCheckImport(text) { // reads an OS file. Returns { files, skipped: [[
   if (typeof text !== "string" || text.length > VM_FILE_MAX) return { error: "That file is too big to be an OS file (16 MB at most)." };
   let d; try { d = JSON.parse(text); } catch { return { error: "That isn't an OS file (it isn't valid JSON)." }; }
   if (!d || typeof d !== "object" || Array.isArray(d) || d.format !== VM_FORMAT) return { error: "That isn't an OS file made by Export in the Virtual Machine window." };
-  if (d.version !== 1) return { error: "That OS file is from a different version of PAS-OS, so it can't be imported." };
+  if (d.version !== 1) return { error: "That OS file is from a different version of OUS-OS, so it can't be imported." };
   if (!d.files || typeof d.files !== "object" || Array.isArray(d.files)) return { error: "That OS file has no list of files in it." };
   const files = {}, skipped = []; let n = 0, total = 0;
   for (const p of Object.keys(d.files)) { // own keys only; "__proto__" and other odd names fail the name / file type checks below
@@ -1943,12 +1943,12 @@ async function vmImportDialog(file, current) { // shows what is in the file and 
 function vmExportNow() { // downloads the saved VM edits as an OS file
   const ov = LS("vmOverlay", {});
   if (!Object.keys(cleanOverlay(ov)).length) return winAlert("There are no VM edits to export yet: the VM is the same as the default OS.");
-  dlBlob("pas-os-" + new Date().toLocaleDateString("sv-SE") + ".json", new Blob([vmExport(ov)], { type: "application/json" }));
+  dlBlob("ous-os-" + new Date().toLocaleDateString("sv-SE") + ".json", new Blob([vmExport(ov)], { type: "application/json" }));
 }
 // ----- Virtual Machine, step 2c: the manager window (real OS side) and the red VM badge (inside the VM) -----
 const VMAPP = { builtin: 1, single: 1, name: "Virtual Machine", icon: "svg:vm", color: "blue", w: 780, h: 540, open(root) {
-  if (window.__VM) { root.innerHTML = '<div style="padding:20px">You are already inside a virtual machine. Open this app in the real PAS-OS.</div>'; return; }
-  root.innerHTML = '<div style="display:flex;flex-direction:column;height:100%"><div style="display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap"><button data-a="start">Start</button><button data-a="restart">Restart</button><button data-a="stop">Stop</button><button data-a="full">Full screen</button><button data-a="reset">Reset to default</button><button data-a="export">Export OS</button><button data-a="import">Import OS</button><span class="vms" style="color:var(--mute);font-size:12px">Stopped</span></div><div class="vmb" style="flex:1;position:relative;background:#000;min-height:0"><div class="vmn" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#aaa;font-size:13px">A copy of PAS-OS runs here in a sandbox with its own empty storage.<br>Nothing you do inside it can change your real files. Press Start.</div></div></div>';
+  if (window.__VM) { root.innerHTML = '<div style="padding:20px">You are already inside a virtual machine. Open this app in the real OUS-OS.</div>'; return; }
+  root.innerHTML = '<div style="display:flex;flex-direction:column;height:100%"><div style="display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap"><button data-a="start">Start</button><button data-a="restart">Restart</button><button data-a="stop">Stop</button><button data-a="full">Full screen</button><button data-a="reset">Reset to default</button><button data-a="export">Export OS</button><button data-a="import">Import OS</button><span class="vms" style="color:var(--mute);font-size:12px">Stopped</span></div><div class="vmb" style="flex:1;position:relative;background:#000;min-height:0"><div class="vmn" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#aaa;font-size:13px">A copy of OUS-OS runs here in a sandbox with its own empty storage.<br>Nothing you do inside it can change your real files. Press Start.</div></div></div>';
   const q = s => root.querySelector(s), box = q(".vmb"), st = q(".vms"), note = q(".vmn");
   let frame = null, url = null, busy = false, token = 0, wait = 0;
   const say = t => { st.textContent = t; };
@@ -1968,9 +1968,9 @@ const VMAPP = { builtin: 1, single: 1, name: "Virtual Machine", icon: "svg:vm", 
   };
   const onMsg = e => { // the sandbox has an opaque origin, so the sender is checked by window, not by origin
     if (!frame || e.source !== frame.contentWindow || !e.data) return;
-    if (e.data.pas === "vm-ready") { clearTimeout(wait); say("Running"); }
-    else if (e.data.pas === "vm-overlay") { try { save("vmOverlay", cleanOverlay(e.data.overlay)); } catch { say("Couldn't keep your VM edits (storage is full)."); } } // edits survive closing the tab; only text, checked again here
-    else if (e.data.pas === "vm-restart") start();
+    if (e.data.ous === "vm-ready") { clearTimeout(wait); say("Running"); }
+    else if (e.data.ous === "vm-overlay") { try { save("vmOverlay", cleanOverlay(e.data.overlay)); } catch { say("Couldn't keep your VM edits (storage is full)."); } } // edits survive closing the tab; only text, checked again here
+    else if (e.data.ous === "vm-restart") start();
   };
   window.addEventListener("message", onMsg);
   const pickOs = () => { // Import OS: choose a file, check it, ask, then keep it and restart the VM if it is running
@@ -1988,22 +1988,22 @@ const VMAPP = { builtin: 1, single: 1, name: "Virtual Machine", icon: "svg:vm", 
 } };
 if (window.__VM) { // inside the VM: a red badge in the taskbar so nobody mixes it up with the real OS, and tell the manager window we are up
   const vs = document.createElement("style"); vs.textContent = ".vmbadge{align-self:center;margin:6px 8px;padding:3px 10px;border-radius:4px;background:#d92d20;color:#fff;font:700 12px/1.4 sans-serif;letter-spacing:.5px;white-space:nowrap;flex:none}"; document.head.appendChild(vs);
-  const vb = document.createElement("div"); vb.className = "vmbadge"; vb.textContent = "VM"; vb.title = "This is a virtual machine. Nothing here touches your real PAS-OS.";
+  const vb = document.createElement("div"); vb.className = "vmbadge"; vb.textContent = "VM"; vb.title = "This is a virtual machine. Nothing here touches your real OUS-OS.";
   $("#taskbar").insertBefore(vb, $("#tray"));
-  try { parent.postMessage({ pas: "vm-ready" }, "*"); } catch {}
+  try { parent.postMessage({ ous: "vm-ready" }, "*"); } catch {}
 }
 function openTerminalAt(dir) { // right-click > Open in Terminal (desktop, Explorer empty space, folder icons): the Terminal starts in that folder (dir null = Desktop)
   const t = catalog.find(a => a.name === "Terminal");
   if (!t) return winAlert("The Terminal app isn't available.");
-  (window.__pasTermQ = window.__pasTermQ || []).push({ dir: dir || null }); // no cmd: terminal.js only changes folder
-  openApp(t); window.dispatchEvent(new Event("pas-term-run"));
+  (window.__ousTermQ = window.__ousTermQ || []).push({ dir: dir || null }); // no cmd: terminal.js only changes folder
+  openApp(t); window.dispatchEvent(new Event("ous-term-run"));
 }
 function runInTerminal(f) { // right-click > Run in Terminal for .py and .js files
   const t = catalog.find(a => a.name === "Terminal");
   if (!t) return winAlert("The Terminal app isn't available.");
   const py = /\.py$/i.test(f.name);
-  (window.__pasTermQ = window.__pasTermQ || []).push({ dir: f.parent || null, cmd: (py ? "py " : "js ") + '"' + f.name.replace(/"/g, "") + '"', lang: py ? "python" : "javascript" });
-  openApp(t); window.dispatchEvent(new Event("pas-term-run")); // if a Terminal is already open it picks the job up now, otherwise a new one does when it starts
+  (window.__ousTermQ = window.__ousTermQ || []).push({ dir: f.parent || null, cmd: (py ? "py " : "js ") + '"' + f.name.replace(/"/g, "") + '"', lang: py ? "python" : "javascript" });
+  openApp(t); window.dispatchEvent(new Event("ous-term-run")); // if a Terminal is already open it picks the job up now, otherwise a new one does when it starts
 }
 function fileApp(f) {
   const k = kindOf(f.name), [icon, color] = fileIcon(f.name);
@@ -2161,7 +2161,7 @@ function siteShim(cfg) { // this function runs INSIDE the shown page (it is turn
     var h = a.getAttribute("href"); if (!local(h)) return;
     var r = look(h); if (!r) return;
     if (M[r.k]) { a.setAttribute("href", M[r.k] + r.h); return; }
-    if (P[r.k] && TOP && parent !== window) { e.preventDefault(); parent.postMessage({ pasSite: "nav", key: r.k, hash: r.h }, "*"); }
+    if (P[r.k] && TOP && parent !== window) { e.preventDefault(); parent.postMessage({ ousSite: "nav", key: r.k, hash: r.h }, "*"); }
   }, true);
 }
 async function siteBuild(meta, b0, rootDir) { // the website around one html file: { url (the page to show), ctx, pages, free() }, or null when the folder has nothing else in it
@@ -2181,7 +2181,7 @@ async function siteBuild(meta, b0, rootDir) { // the website around one html fil
       if (P) { if (P.cancelled) { const err = new Error("Loading cancelled"); err.vxCancel = true; throw err; } P.status(key); P.set(tk, i); if (VXG || i % 25 === 24) await new Promise(r => setTimeout(r, VXG ? 12 : 0)); } // lets the page breathe; Gentle mode waits a little after every file
       const u = await bundleUrl(m, ctx); if (u) sm[key] = u;
     }
-    if (big.length) notify("Left out", big.length + " file" + (big.length === 1 ? " is" : "s are") + " too big (over " + (OPAQUE_ORIGIN ? "30 MB when PAS-OS is opened from a file; open it from a web address to lift that" : "300 MB") + ") and " + (big.length === 1 ? "was" : "were") + " not loaded: " + big.slice(0, 3).join(", ") + (big.length > 3 ? "..." : "") + ".");
+    if (big.length) notify("Left out", big.length + " file" + (big.length === 1 ? " is" : "s are") + " too big (over " + (OPAQUE_ORIGIN ? "30 MB when OUS-OS is opened from a file; open it from a web address to lift that" : "300 MB") + ") and " + (big.length === 1 ? "was" : "were") + " not loaded: " + big.slice(0, 3).join(", ") + (big.length > 3 ? "..." : "") + ".");
     for (const k in pages) pg[k] = 1;
     const out = await htmlBundle(await blobText(b0), meta.parent || null, ctx, { map: sm, pages: pg, dir: relDir(meta.parent || null, ctx.root) || "", top: true });
     const url = URL.createObjectURL(new Blob([out], { type: "text/html;charset=utf-8" })); ctx.urls.push(url);
@@ -2244,7 +2244,7 @@ async function siteResolve(dir) { // which page runs for a folder: its file meta
     if (!list.length) return winAlert("There is no web page (.html file) in this folder to run.");
     for (const c of list.slice(0, 12)) { const b = await dbGet(c.m.id, "files"); c.build = !!b && needsBuild(await blobText(b.slice ? b.slice(0, 200000) : b)); }
     const good = list.filter(c => !c.build), use = good.length ? good : list;
-    if (!good.length && !await winConfirm("This looks like the source code of a project (it uses .jsx / .tsx / .ts / .vue files), which has to be built with npm first. A browser can't run it as it is, and PAS-OS can't build it.\n\nIf the project has a ready-made version (a dist or build folder, or a GitHub Pages / releases download), use that one instead. Run it anyway?", "Run anyway")) return;
+    if (!good.length && !await winConfirm("This looks like the source code of a project (it uses .jsx / .tsx / .ts / .vue files), which has to be built with npm first. A browser can't run it as it is, and OUS-OS can't build it.\n\nIf the project has a ready-made version (a dist or build folder, or a GitHub Pages / releases download), use that one instead. Run it anyway?", "Run anyway")) return;
     if (use.length > 1 && siteKey(use[0]) === siteKey(use[1])) {
       const top = use.filter(c => siteKey(c) === siteKey(use[0])).slice(0, 8);
       const v = await winDialog("This folder has more than one page that could run. Which one should run?", [...top.map((c, i) => [(relDir(c.m.parent || null, dir) || "") + c.m.name, i]), ["Cancel", -1]], "Run file contents");
@@ -2296,7 +2296,7 @@ function mdApp(f) {
 // Floating player for html / images / audio / video / pdf
 async function viewer(root, os, f) {
   if (kindOf(f.name) === "binary") {
-    root.innerHTML = `<div class="vw"><div class="vb"><div class="vc"><div style="font-size:64px">⚙️</div><div>${esc(f.name)}</div><div style="color:var(--mute);font-size:13px;max-width:320px">This is a Windows program. PAS-OS can't run .exe files, so it was not opened.</div><div class="tabs"><button data-a="dl">⬇ Download</button></div></div></div></div>`;
+    root.innerHTML = `<div class="vw"><div class="vb"><div class="vc"><div style="font-size:64px">⚙️</div><div>${esc(f.name)}</div><div style="color:var(--mute);font-size:13px;max-width:320px">This is a Windows program. OUS-OS can't run .exe files, so it was not opened.</div><div class="tabs"><button data-a="dl">⬇ Download</button></div></div></div></div>`;
     root.querySelector("[data-a=dl]").onclick = async () => { const b = await dbGet(f.id, "files"); if (b) dlBlob(f.name, b); };
     os.setTitle(f.name); return;
   }
@@ -2320,9 +2320,9 @@ async function viewer(root, os, f) {
   };
   os.setTitle(f.title || f.name); // f.title is set when a folder is run (the window is named after the folder)
   const frame = root.querySelector("iframe");
-  if (site && frame) { // a link to another page of the site: the page asks (pasSite nav), the OS builds that page the same way and shows it
+  if (site && frame) { // a link to another page of the site: the page asks (ousSite nav), the OS builds that page the same way and shows it
     const onMsg = async e => {
-      const d = e.data; if (!d || d.pasSite !== "nav" || e.source !== frame.contentWindow) return;
+      const d = e.data; if (!d || d.ousSite !== "nav" || e.source !== frame.contentWindow) return;
       const id = site.pages[String(d.key)], meta = id && fmeta().find(x => x.id === id), b = meta && await dbGet(meta.id, "files"); if (!b) return;
       const next = await siteBuild(meta, b, site.ctx.root).catch(() => null); if (!next) return;
       site = next; sites.push(next); curF = meta; shown = next.url; frame.src = next.url + (String(d.hash || "").startsWith("#") ? d.hash : ""); os.setTitle(f.title || meta.name);
@@ -2522,10 +2522,10 @@ async function exportZip(icons) { // icons: the selected (or all shown) explorer
   };
   items.forEach(i => { if (i.dataset.kind === "folder") addFolder(i.dataset.id, folders().find(f => f.id === i.dataset.id).name + "/"); else { const f = fmeta().find(x => x.id === i.dataset.id); entries.push({ file: f, name: f.name }); } });
   for (const e of entries) if (e.file) { const b = await dbGet(e.file.id, "files"); if (b) e.blob = b; else e.data = new Uint8Array(0); e.date = e.file.mod; }
-  dlBlob("pas-export.zip", await makeZip(entries));
+  dlBlob("ous-export.zip", await makeZip(entries));
 }
 // ----- .vexe: a folder packaged inside the OS (right-click a folder > Package as .vexe). It is a zip with vexe.json (name and start page) and the folder's files under app/. Opening one asks where to run it: in the OS (straight from the .vexe, nothing is unpacked; right-click > Unpack makes a folder) or in a Virtual Machine (a separate copy of the OS that can't see your real files) -----
-const VEXE_FORMAT = "pas-vexe", VEXE_MAX_FILES = 8000, VEXE_VM_MAX = 16 * 1048576, VEXE_WARN = 200e6, VEXE_MAXB = 1.5e9, VEXE_FILE_MAX = 300e6; // limits are generous on purpose: warn above 200 MB, refuse above 1.5 GB or 8000 files, a single file over 300 MB is left out
+const VEXE_FORMAT = "ous-vexe", VEXE_MAX_FILES = 8000, VEXE_VM_MAX = 16 * 1048576, VEXE_WARN = 200e6, VEXE_MAXB = 1.5e9, VEXE_FILE_MAX = 300e6; // limits are generous on purpose: warn above 200 MB, refuse above 1.5 GB or 8000 files, a single file over 300 MB is left out
 let VXG = false; // Gentle mode for the loader: waits a little after every file so a small computer isn't overloaded
 Object.assign(SVG, { vexe: PG('<path d="M12 8.5l4.2 2.3v4.6L12 17.7l-4.2-2.3v-4.6z" fill="none" stroke="#7a3cff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.8 10.8L12 13.1l4.2-2.3M12 13.1v4.6" fill="none" stroke="#7a3cff" stroke-width="1.4"/>') });
 const vexePathOk = p => typeof p === "string" && p.length > 0 && p.length < 300 && !p.startsWith("/") && !p.includes("\\") && !p.includes("\0") && p.split("/").every(s => s !== "" && s !== "." && s !== "..");
@@ -2610,7 +2610,7 @@ async function vexeRead(blob) { // -> { m: { name, entry }, files: [{ path, e }]
   let zs; try { zs = await readZip(blob); } catch { return { error: "That isn't a .vexe file (it can't be read)." }; }
   const mf = zs.find(e => e.name === "vexe.json" && !e.dir); if (!mf) return { error: "That isn't a .vexe file (there is no vexe.json inside)." };
   let m; try { m = JSON.parse(await new Blob([await mf.blob()]).text()); } catch { return { error: "This .vexe is damaged (its vexe.json can't be read)." }; }
-  if (!m || m.format !== VEXE_FORMAT || m.version !== 1 || typeof m.name !== "string" || !vexePathOk(m.entry)) return { error: "This .vexe was made by a different version of PAS-OS, or it is damaged." };
+  if (!m || m.format !== VEXE_FORMAT || m.version !== 1 || typeof m.name !== "string" || !vexePathOk(m.entry)) return { error: "This .vexe was made by a different version of OUS-OS, or it is damaged." };
   const files = zs.filter(e => !e.dir && e.name.startsWith("app/")).map(e => ({ path: e.name.slice(4), e })).filter(x => vexePathOk(x.path));
   if (!files.length) return { error: "This .vexe has no files in it." };
   if (files.length > VEXE_MAX_FILES) return { error: "This .vexe has too many files (" + VEXE_MAX_FILES + " at most)." };
@@ -2667,7 +2667,7 @@ async function vexeUnpackTo(f, r) { // unpack into a folder next to the .vexe (t
   return fo.name;
 }
 async function vexeVm(r) {
-  if (window.__VM) return winAlert("You are already inside a virtual machine. Run it in the real PAS-OS.");
+  if (window.__VM) return winAlert("You are already inside a virtual machine. Run it in the real OUS-OS.");
   if (r.size > VEXE_VM_MAX) return winAlert("This .vexe is too big for the VM (16 MB at most). Run it in the OS instead.");
   const files = []; for (const x of r.files) files.push({ p: x.path, d: bytesToB64(new Uint8Array(await new Blob([await x.e.blob()]).arrayBuffer())) });
   openApp(vexeVmApp({ name: r.m.name, entry: r.m.entry, files }));
@@ -2817,7 +2817,7 @@ const SETTINGS = { builtin: 1, single: 1, name: "Settings", icon: "svg:settings"
         <label>Recycle Bin: delete items after<select data-k="binDays" data-n="1">${opts([[0, "Never (don't delete)"], [1, "1 day"], [3, "3 days"], [7, "1 week"], [14, "2 weeks"], [30, "1 month"], [180, "6 months"]], s.binDays)}</select></label>
         <label>Opening speed limiter<select data-k="limiter">${opts([["off", "Off (instant)"], ["low", "Low"], ["med", "Medium"], ["high", "High"]], s.limiter)}</select></label><p>Big files and apps open one at a time behind a progress bar. Small ones still open instantly.</p>
         <h3>Biggest items</h3>${items.slice(0, bigAll ? 100 : 5).map(x => `<div class="item row"><div style="flex:1;overflow:hidden"><b>${esc(x.n)}</b><small>${fmt(x.size)}</small></div><button data-act="${x.act}" data-i="${esc(x.id)}">${x.b}</button></div>`).join("") || "<p>Nothing stored yet.</p>"}${items.length > 5 ? `<button data-act="bigtoggle">${bigAll ? "Show less" : `Show more (${Math.min(items.length, 100) - 5} more)`}</button>` : ""}
-        <h3>Other data on this site</h3><p>Saves kept by games and other pages on this site are not PAS-OS files, so they are not in the list above. Press the button to measure them.</p>${siteMeas ? siteMeas.dbs.map(x => `<div class="item row"><div style="flex:1;overflow:hidden"><b>${esc(x.name)}</b><small>${x.size < 0 ? "couldn't be read right now" : fmt(x.size) + " · " + x.rows + " rows"}</small></div></div>`).join("") || "<p>No saved data from other pages.</p>" : ""}<button data-act="measure">${siteMeas ? "Measure again" : "Measure saved data from other pages"}</button> <span id="meas"></span>
+        <h3>Other data on this site</h3><p>Saves kept by games and other pages on this site are not OUS-OS files, so they are not in the list above. Press the button to measure them.</p>${siteMeas ? siteMeas.dbs.map(x => `<div class="item row"><div style="flex:1;overflow:hidden"><b>${esc(x.name)}</b><small>${x.size < 0 ? "couldn't be read right now" : fmt(x.size) + " · " + x.rows + " rows"}</small></div></div>`).join("") || "<p>No saved data from other pages.</p>" : ""}<button data-act="measure">${siteMeas ? "Measure again" : "Measure saved data from other pages"}</button> <span id="meas"></span>
         <h3>Backup</h3><p>Save your apps, files, Start menu, settings and saves from games to one file, or restore them from one. Passwords are optional and encrypted.</p><button data-act="bkexp">Export...</button> <button data-act="bkimp">Import...</button>`;
     },
     system: () => {
@@ -2860,7 +2860,7 @@ const SETTINGS = { builtin: 1, single: 1, name: "Settings", icon: "svg:settings"
       else if (m === "image") body = `<h3>Your image</h3><label>Image<span><button data-act="curimg">${s.cursorImg ? "Change..." : "Choose..."}</button> ${s.cursorImg ? '<button data-act="curimgrm">Remove</button>' : ""}</span></label>${rg("Size", "cursorSize", 8, 96)}<label>Click point<select data-k="cursorHot">${opts([["tl", "Top-left corner"], ["c", "Center"]], s.cursorHot)}</select></label>${s.cursorImg ? "" : "<p>No image chosen yet, so the classic arrow is shown.</p>"}`;
       else if (m !== "default") body = `<h3>Look</h3>${cl("Color", "cursorColor")}${rg("Size", "cursorSize", 8, 96)}`;
       const sf = (n, kind) => { const o = sndK(kind), cus = s[o.cus]; return `<label>${n} sound<input type="checkbox" data-k="${o.on}" ${s[o.on] ? "checked" : ""}></label>${rg(n + " volume", o.vol, 0, 100, "%")}<label>${n} sound file<span><button data-act="sndpick" data-i="${kind}">${cus ? "Change..." : "Choose..."}</button> ${cus ? '<button data-act="sndrst" data-i="' + kind + '">Use default</button> ' + esc(cus) : "(default sound)"} <button data-act="sndtest" data-i="${kind}">Test</button></span></label>`; };
-      return `<h2>Cursor</h2><label>Cursor<select data-k="cursorMode" data-r="1">${opts([["default", "Default (the normal cursor)"], ["circle", "Circle (custom)"], ["cross", "Crosshair (custom)"], ["arrow", "Classic arrow"], ["pointer", "Pointer"], ["dot", "Dot"], ["target", "Target"], ["diamond", "Diamond"], ["image", "Your own image"]], m)}</select></label>${m === "default" ? "<p>The normal cursor of your computer. Pick another one to have PAS-OS draw it.</p>" : "<p>PAS-OS draws this cursor. Inside an app's own page the normal cursor shows, and window edges and text boxes keep theirs.</p>"}${body}${m === "default" ? "" : '<button data-act="currst">Reset cursor settings</button>'}<h3>Sounds</h3><p>A small sound plays on every click and key press. The pitch changes a little each time. Your own sound can be a .wav, .mp3 or .ogg of 3 seconds or less.</p>${sf("Mouse click", "mouse")}${sf("Key press", "key")}`;
+      return `<h2>Cursor</h2><label>Cursor<select data-k="cursorMode" data-r="1">${opts([["default", "Default (the normal cursor)"], ["circle", "Circle (custom)"], ["cross", "Crosshair (custom)"], ["arrow", "Classic arrow"], ["pointer", "Pointer"], ["dot", "Dot"], ["target", "Target"], ["diamond", "Diamond"], ["image", "Your own image"]], m)}</select></label>${m === "default" ? "<p>The normal cursor of your computer. Pick another one to have OUS-OS draw it.</p>" : "<p>OUS-OS draws this cursor. Inside an app's own page the normal cursor shows, and window edges and text boxes keep theirs.</p>"}${body}${m === "default" ? "" : '<button data-act="currst">Reset cursor settings</button>'}<h3>Sounds</h3><p>A small sound plays on every click and key press. The pitch changes a little each time. Your own sound can be a .wav, .mp3 or .ogg of 3 seconds or less.</p>${sf("Mouse click", "mouse")}${sf("Key press", "key")}`;
     },
     taskbar: () => {
       const s = getSettings();
@@ -2874,7 +2874,7 @@ const SETTINGS = { builtin: 1, single: 1, name: "Settings", icon: "svg:settings"
   const draw = () => {
     nav.innerHTML = NAV.map(([k, i, l]) => `<div data-go="${k}" class="${k === page ? "on" : ""}">${i}&nbsp; ${l}</div>`).join("");
     box.innerHTML = pages[page]();
-    if (page === "storage") siteStore().then(s => { const el = box.querySelector("#est"); if (!el || !s) return; const os = usage(); el.innerHTML = `<b>Whole site: ${fmt(s.usage)}</b> used of about ${fmt(s.quota)} (the browser's estimate; it counts everything on this site, including games, other pages and downloaded runtimes, not just PAS-OS files).<br>PAS-OS files and apps (what the limit above counts): ${fmt(os)}<br>Everything else: about ${fmt(Math.max(0, s.usage - os))}${s.idb != null ? ` · databases ${fmt(s.idb)}` : ""}${s.caches ? ` · downloaded runtimes and caches ${fmt(s.caches)}` : ""} · small saved settings ${fmt(lsBytes())}`; });
+    if (page === "storage") siteStore().then(s => { const el = box.querySelector("#est"); if (!el || !s) return; const os = usage(); el.innerHTML = `<b>Whole site: ${fmt(s.usage)}</b> used of about ${fmt(s.quota)} (the browser's estimate; it counts everything on this site, including games, other pages and downloaded runtimes, not just OUS-OS files).<br>OUS-OS files and apps (what the limit above counts): ${fmt(os)}<br>Everything else: about ${fmt(Math.max(0, s.usage - os))}${s.idb != null ? ` · databases ${fmt(s.idb)}` : ""}${s.caches ? ` · downloaded runtimes and caches ${fmt(s.caches)}` : ""} · small saved settings ${fmt(lsBytes())}`; });
   };
   root.onclick = e => {
     const t = e.target.closest("[data-go],[data-act],[data-sw],[data-wt]"); if (!t) return;
@@ -3031,7 +3031,7 @@ const WHATSNEW = { builtin: 1, single: 1, name: "What's new", icon: "svg:info", 
   root.innerHTML = `<div class="pad"><h2>What's new</h2><p style="font-size:12px;color:var(--mute)">You have Version-${esc(OS_VERSION)}</p>` + (list.length ? list.map(e => { const t = verTime(e.v), tag = t === me ? "Installed" : t > me ? "Newer than yours" : ""; return `<div style="border-top:1px solid var(--bd);padding-top:10px"><b>Version-${esc(e.v)}</b>${tag ? ` <span style="font-size:11px;color:var(--ac2)">${tag}</span>` : ""}${e.notes.map(n => `<p style="font-size:13px;margin-top:4px">• ${esc(n)}</p>`).join("")}</div>`; }).join("") : '<p style="font-size:13px">The update log could not be loaded. Connect to the internet once and it will be saved for offline use.</p>') + "</div>";
 }};
 const CURSOR_DEFAULTS = { cursorMode: "default", cursorColor: "#ffffff", cursorSize: 24, cursorImg: "", cursorHot: "tl", cirR: 12, cirFill: "#ffffff", cirNoFill: false, cirAlpha: 100, cirW: 2, cirStroke: "#000000", cirNoStroke: false, chUp: true, chDown: true, chLeft: true, chRight: true, chW: 2, chLen: 14, chGap: 0, chColor: "#ffffff", chOutline: true }; // Settings > Cursor. "default" = the normal cursor, so new users see no change
-const getSettings = () => Object.assign({ site: "PAS-OS", bgMode: "default", bgColor: "#0a0e1a", bgLink: "", bgFile: "", autoUpdate: true, accent: "#0078d7", iconSize: "medium", hour24: false, limitMB: 512, snap: true, taskSearch: true, taskLabels: "partial", taskPos: "bottom", clockSeconds: false, clockWeekday: false, theme: "dark", limiter: "low", binDays: 7, lockBind: false, idleLock: 0, lockKey: "l", lockClicks: 3, lockLayout: "pw", lockDigital: true, lockDate: true, lockAnalog: false, lockSeconds: false, lockBattery: false, favMode: "default", favLink: "", favData: "", keys: true, keysFile: true, keysEdit: true, rememberWin: true, dnd: false, showIcons: true, askMulti: true, sndMouse: true, sndKey: true, sndMouseVol: 60, sndKeyVol: 60, sndMouseCus: "", sndKeyCus: "", ...CURSOR_DEFAULTS, appIcons: {} }, LS("settings", {}));
+const getSettings = () => Object.assign({ site: "OUS-OS", bgMode: "default", bgColor: "#0a0e1a", bgLink: "", bgFile: "", autoUpdate: true, accent: "#0078d7", iconSize: "medium", hour24: false, limitMB: 512, snap: true, taskSearch: true, taskLabels: "partial", taskPos: "bottom", clockSeconds: false, clockWeekday: false, theme: "dark", limiter: "low", binDays: 7, lockBind: false, idleLock: 0, lockKey: "l", lockClicks: 3, lockLayout: "pw", lockDigital: true, lockDate: true, lockAnalog: false, lockSeconds: false, lockBattery: false, favMode: "default", favLink: "", favData: "", keys: true, keysFile: true, keysEdit: true, rememberWin: true, dnd: false, showIcons: true, askMulti: true, sndMouse: true, sndKey: true, sndMouseVol: 60, sndKeyVol: 60, sndMouseCus: "", sndKeyCus: "", ...CURSOR_DEFAULTS, appIcons: {} }, LS("settings", {}));
 // ----- Click and key sounds: one mouse click sound and one key sound. The two files (sounds/mouseclick.wav and sounds/keyclick.wav in the repo, listed in C:\System) are fetched once and kept in the OS, so they work offline; until then a built-in beep plays. The pitch changes a little on every play so it doesn't sound repetitive. Settings > Cursor: on / off, volume and your own sound for each -----
 const SND_FILES = { mouse: "sounds/mouseclick.wav", key: "sounds/keyclick.wav" }, SND_MAXSEC = 3, SND_MAXBYTES = 1.5e6;
 const sndK = k => k === "mouse" ? { on: "sndMouse", vol: "sndMouseVol", cus: "sndMouseCus" } : { on: "sndKey", vol: "sndKeyVol", cus: "sndKeyCus" };
@@ -3180,7 +3180,7 @@ const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) 
 const putAuth = a => localStorage.setItem(AUTH_KEY, JSON.stringify(a));
 const hasPw = () => getAuth().pw.length > 0;
 async function sha(t) {
-  const d = new TextEncoder().encode("pas:" + t);
+  const d = new TextEncoder().encode("ous:" + t);
   if (crypto.subtle) return [...new Uint8Array(await crypto.subtle.digest("SHA-256", d))].map(x => x.toString(16).padStart(2, "0")).join("");
   let h = 5381; for (const c of d) h = (h * 33 ^ c) >>> 0; return "x" + h; // fallback on non-secure pages
 }
@@ -3534,7 +3534,7 @@ function askPw(title, o = {}) { // resolves with the typed password, or null if 
 async function copyDiag() { // a text summary to paste into a bug report: no files, no passwords
   const st = { ...getSettings() }; delete st.favData;
   const ss = await siteStore(), site = ss ? fmt(ss.usage) + " of about " + fmt(ss.quota) + " (databases " + (ss.idb != null ? fmt(ss.idb) : "?") + ", caches " + (ss.caches != null ? fmt(ss.caches) : "?") + ")" : "not available";
-  const t = [`PAS-OS Version-${OS_VERSION}`, `Browser: ${navigator.userAgent}`, `Window: ${innerWidth}x${innerHeight} @${devicePixelRatio}x, online: ${navigator.onLine}`, `PAS-OS storage (what the limit counts): ${fmt(usage())} of ${fmt(limitBytes())}`, `Whole site storage (browser estimate): ${site}, small saved settings: ${fmt(lsBytes())}`,
+  const t = [`OUS-OS Version-${OS_VERSION}`, `Browser: ${navigator.userAgent}`, `Window: ${innerWidth}x${innerHeight} @${devicePixelRatio}x, online: ${navigator.onLine}`, `OUS-OS storage (what the limit counts): ${fmt(usage())} of ${fmt(limitBytes())}`, `Whole site storage (browser estimate): ${site}, small saved settings: ${fmt(lsBytes())}`,
     `Files: ${fmeta().length}, folders: ${folders().length}, saved apps: ${Object.keys(metaAll()).length}, Guest: ${GUEST}`, `Installed: ${installed().map(k => k.split("|")[0]).join(", ") || "none"}`, `Open windows: ${[...wins.values()].map(w => w.app.name).join(", ") || "none"}`,
     `Settings: ${JSON.stringify(st)}`, `Recent errors:\n${errLog.join("\n") || "none"}`].join("\n");
   try { await navigator.clipboard.writeText(t); } catch { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); }
@@ -3555,7 +3555,7 @@ async function wipeNs(ns) {
   if (ns === NS) { try { (await idb).close(); } catch {} }
   await new Promise(r => { const q = indexedDB.deleteDatabase(ns); q.onsuccess = q.onerror = q.onblocked = r; });
 }
-async function wipeAll() { await wipeNs("vos2"); await wipeNs("vosg"); try { for (const n of await caches.keys()) if (n.startsWith("pas-python-")) await caches.delete(n); } catch { /* no Cache Storage here */ } sessionStorage.clear(); location.reload(); } // factory reset (also removes the downloaded Python runtime)
+async function wipeAll() { await wipeNs("vos2"); await wipeNs("vosg"); try { for (const n of await caches.keys()) if (n.startsWith("ous-python-")) await caches.delete(n); } catch { /* no Cache Storage here */ } sessionStorage.clear(); location.reload(); } // factory reset (also removes the downloaded Python runtime)
 async function deleteGuest() { if (await winDialog("Delete everything saved in Guest mode?", [["Delete", "y", "danger"], ["Cancel", false]]) === "y") { await wipeNs("vosg"); location.reload(); } }
 async function deleteAll() {
   if (GUEST) return deleteGuest();
@@ -3590,7 +3590,7 @@ async function guestSignIn() {
 const lockSection = () => {
   const a = getAuth(), has = a.pw.length > 0;
   if (GUEST) return `<h3>Guest mode</h3><p>Your saved files, apps and settings are hidden. Sign in with a password to bring them back.</p><button data-act="gsign">Sign in to your account</button> <button data-act="gdel">Delete guest data</button>`;
-  return `<h3>Password</h3><p>${has ? "PAS-OS asks for your password when it opens." : "Set a password to put a lock screen over your files."} It hides the screen only; it does not encrypt what is stored.</p><button data-act="pwset">${has ? "Change password" : "Set password"}</button>
+  return `<h3>Password</h3><p>${has ? "OUS-OS asks for your password when it opens." : "Set a password to put a lock screen over your files."} It hides the screen only; it does not encrypt what is stored.</p><button data-act="pwset">${has ? "Change password" : "Set password"}</button>
         ${has ? `<h3>Backup passwords</h3>${a.pw.slice(1).map((p, i) => `<div class="item row"><div style="flex:1">Backup ${i + 1}</div><button data-act="bkdel" data-i="${i + 1}">Remove</button></div>`).join("")}<button data-act="bkadd">Add backup password</button>
         
         <h3>Auto-lock</h3><label>Lock after being idle<select data-k="idleLock" data-n="1">${[[0, "Never"], [1, "1 minute"], [5, "5 minutes"], [10, "10 minutes"], [15, "15 minutes"], [30, "30 minutes"]].map(([v, l]) => `<option value="${v}" ${v === getSettings().idleLock ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -3694,7 +3694,7 @@ async function restoreSiteDbStream(src, replace, opt = {}) { // restores one dat
     try { d = JSON.parse(first.value); } catch { res.reason = "its first line can't be read"; return res; }
     if (!d || typeof d.name !== "string" || !Array.isArray(d.stores)) { res.reason = "it is not a saved database"; return res; }
     res.name = d.name;
-    if (/^vos/.test(d.name)) { res.reason = "PAS-OS's own databases are never restored from here"; return res; }
+    if (/^vos/.test(d.name)) { res.reason = "OUS-OS's own databases are never restored from here"; return res; }
     const have = ((await indexedDB.databases()) || []).some(x => x.name === d.name);
     try { db = have ? await idbOpen(d.name) : await idbOpen(d.name, Math.max(1, +d.version || 1), nd => d.stores.forEach(s => { const st = nd.createObjectStore(s.name, { keyPath: s.keyPath, autoIncrement: !!s.autoIncrement }); (s.indexes || []).forEach(i => st.createIndex(i.name, i.keyPath, { unique: !!i.unique, multiEntry: !!i.multiEntry })); })); }
     catch (e) { res.reason = e && e.message === "blocked" ? "another tab or window is using it right now" : "the browser would not open it (" + errText(e) + ")"; return res; }
@@ -3761,15 +3761,15 @@ async function scanSiteData() { // saves other pages on this site keep in the br
   const groups = {}, secret = {}, dbs = [], appKeys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i); if (k === null) continue;
-    if (k.startsWith(NS + "_app_")) { appKeys.push(k); continue; } // data the PAS-OS apps keep (Notes and others)
-    if (/^vos/.test(k)) continue; // PAS-OS's own data is exported by the options above
+    if (k.startsWith(NS + "_app_")) { appKeys.push(k); continue; } // data the OUS-OS apps keep (Notes and others)
+    if (/^vos/.test(k)) continue; // OUS-OS's own data is exported by the options above
     const g = (k.split(/[_:.\-\/ ]/)[0] || k).slice(0, 40), t = SITE_SECRET.test(k) ? secret : groups;
     (t[g] = t[g] || []).push(k);
   }
   try { if (indexedDB.databases) (await indexedDB.databases()).forEach(d => { if (d.name && !/^vos/.test(d.name)) dbs.push(d.name); }); } catch { /* older browsers can't list databases */ }
   return { groups, secret, dbs, appKeys };
 }
-function restoreSiteKeys(obj, replace) { // never writes PAS-OS's own keys, so a backup file can't change your settings or lock through this path
+function restoreSiteKeys(obj, replace) { // never writes OUS-OS's own keys, so a backup file can't change your settings or lock through this path
   let n = 0;
   for (const [k, v] of Object.entries(obj || {})) {
     if (/^vos/.test(k) || typeof v !== "string") continue;
@@ -3778,7 +3778,7 @@ function restoreSiteKeys(obj, replace) { // never writes PAS-OS's own keys, so a
   }
   return n;
 }
-function restoreAppData(obj, replace) { // Notes and other PAS-OS apps' data: only keys that start with this OS's app prefix, string values only, so a backup can't touch settings or the lock
+function restoreAppData(obj, replace) { // Notes and other OUS-OS apps' data: only keys that start with this OS's app prefix, string values only, so a backup can't touch settings or the lock
   for (const [k, v] of Object.entries(obj || {})) {
     if (!k.startsWith(NS + "_app_") || typeof v !== "string") continue;
     if (!replace && localStorage.getItem(k) !== null) continue;
@@ -3801,9 +3801,9 @@ async function exportPicker() { // resolves with the ticked options (apps, files
   return new Promise(res => {
     const o = document.createElement("div"); o.className = "dlg";
     const cb = (n, t, sub, off) => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0 6px ${sub ? 26 : 0}px"><input type="checkbox" data-c="${n}" ${off ? "" : "checked"}>${t}</label>`;
-    const siteBox = Object.keys(sc.groups).length || sc.dbs.length || sc.appKeys.length ? cb("site", "Save most apps data") + '<p style="font-size:12px;opacity:.7;margin:0 0 6px 26px">Saves from games and other apps on this site (scores, progress, settings), plus the data PAS-OS apps keep (like Notes). Only pages hosted on this same site can be read.</p>' : "";
+    const siteBox = Object.keys(sc.groups).length || sc.dbs.length || sc.appKeys.length ? cb("site", "Save most apps data") + '<p style="font-size:12px;opacity:.7;margin:0 0 6px 26px">Saves from games and other apps on this site (scores, progress, settings), plus the data OUS-OS apps keep (like Notes). Only pages hosted on this same site can be read.</p>' : "";
     const inp = "width:100%;padding:6px 8px;background:rgba(128,128,128,.2);border:1px solid rgba(128,128,128,.6);color:inherit;outline:0";
-    const pwBox = GUEST ? "" : `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(128,128,128,.4)">${cb("passwords", "Passwords and logins", 0, 1)}<p style="font-size:12px;opacity:.75;margin:0 0 6px 26px">Off by default. Includes your PAS-OS lock passwords${nSec ? ` and ${nSec} saved login/token item${nSec === 1 ? "" : "s"} from other pages` : ""}. They are encrypted in the file, and you need the passphrase below to restore them.</p><div class="xpw" style="display:none;margin-left:26px"><input class="xp1" type="password" autocomplete="new-password" placeholder="Passphrase (8+ characters)" style="${inp};margin-bottom:6px"><input class="xp2" type="password" autocomplete="new-password" placeholder="Repeat passphrase" style="${inp}"><div class="xmsg" style="color:#f87171;font-size:12px;min-height:16px;margin-top:4px"></div></div></div>`;
+    const pwBox = GUEST ? "" : `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(128,128,128,.4)">${cb("passwords", "Passwords and logins", 0, 1)}<p style="font-size:12px;opacity:.75;margin:0 0 6px 26px">Off by default. Includes your OUS-OS lock passwords${nSec ? ` and ${nSec} saved login/token item${nSec === 1 ? "" : "s"} from other pages` : ""}. They are encrypted in the file, and you need the passphrase below to restore them.</p><div class="xpw" style="display:none;margin-left:26px"><input class="xp1" type="password" autocomplete="new-password" placeholder="Passphrase (8+ characters)" style="${inp};margin-bottom:6px"><input class="xp2" type="password" autocomplete="new-password" placeholder="Repeat passphrase" style="${inp}"><div class="xmsg" style="color:#f87171;font-size:12px;min-height:16px;margin-top:4px"></div></div></div>`;
     o.innerHTML = `<div class="dlgb" style="display:flex;flex-direction:column;max-height:90vh"><div style="padding:14px 16px 0"><p style="margin-bottom:8px"><b>Export</b><br>Choose what to save.${GUEST ? "" : " Passwords stay out unless you turn them on at the bottom."}</p></div><div style="overflow:auto;padding:0 16px;flex:1;min-height:0">${cb("apps", "Downloaded apps")}${cb("files", "Files and custom apps (text, HTML, music, video, anything you uploaded)")}${cb("pos", "Desktop positions (where icons sit)")}${cb("startmenu", "Start menu tiles and taskbar pins")}${cb("settings", "Settings")}${cb("appearance", "Appearance (theme, accent, background, icon size, app icons, name)", 1)}${cb("cursor", "Cursor (shape, size, colors, your own image)", 1)}${cb("clock", "Clock (24-hour time)", 1)}${cb("windows", "Windows (snap, remembered positions, keyboard shortcut switches)", 1)}${cb("system", "Updates, storage and Recycle Bin", 1)}${siteBox}${pwBox}</div><div class="dlgf" style="margin:0;padding:12px 16px"><button data-ok="1">Export</button><button>Cancel</button></div></div>`;
     o.onchange = e => {
       const t = e.target, n = t.dataset.c;
@@ -3902,7 +3902,7 @@ async function doExport() {
   const c = await exportPicker(); if (!c) return;
   if (c.passwords && !(window.crypto && crypto.subtle)) return winAlert("Passwords can only be exported on a secure (https) page, because they have to be encrypted.");
   const P = XP = makeExportPanel();
-  const m = { app: "pas-os", v: 2, date: Date.now() }, entries = [], st = getSettings(), keep = {}, unread = [];
+  const m = { app: "ous-os", v: 2, date: Date.now() }, entries = [], st = getSettings(), keep = {}, unread = [];
   if (c.apps) { m.apps = installed(); m.recentApps = LS("recentApps", []); }
   if (c.files) {
     m.files = fmeta(); m.folders = folders(); m.favs = favs(); m.recent = recentIds();
@@ -3921,7 +3921,7 @@ async function doExport() {
   const sc = c.siteScan || { groups: {}, secret: {} };
   if (c.site && (c.groups.length || c.dbs.length || c.appKeys.length)) { // saves from games and other pages on this site
     const ls = {}, idb = [], ap = {};
-    for (const k of c.appKeys) { const v = localStorage.getItem(k); if (v !== null) ap[k] = v; } // Notes and other PAS-OS apps' data
+    for (const k of c.appKeys) { const v = localStorage.getItem(k); if (v !== null) ap[k] = v; } // Notes and other OUS-OS apps' data
     for (const g of c.groups) for (const k of sc.groups[g] || []) { const v = localStorage.getItem(k); if (v !== null) ls[k] = v; }
     const dbT = [];
     for (const n of c.dbs) { let cnt = 1; try { cnt = await countSiteDb(n); } catch { /* counted as it goes */ } dbT.push([n, P.add("Saved data: " + n, cnt, Math.max(0.2, cnt * 0.2), "r")]); }
@@ -3945,7 +3945,7 @@ async function doExport() {
   tkP.total = Math.max(1, rest); tkP.w = Math.max(1, rest / 1e6);
   const bump = (e, sz) => { if (e.name.startsWith("files/")) { if (tkF) P.set(tkF, tkF.done + sz); } else P.set(tkP, tkP.done + sz); };
   const zip = await makeZip(entries, { check: P.check, onBytes: bump, onEntry: bump });
-  const dn = new Date(), pad = n => String(n).padStart(2, "0"), fname = "pas-os-backup " + (dn.getMonth() + 1) + "." + dn.getDate() + "." + dn.getFullYear() + " " + pad(dn.getHours()) + "-" + pad(dn.getMinutes()) + ".zip"; // month.day.year 24-hour time (a colon can't be used in file names)
+  const dn = new Date(), pad = n => String(n).padStart(2, "0"), fname = "ous-os-backup " + (dn.getMonth() + 1) + "." + dn.getDate() + "." + dn.getFullYear() + " " + pad(dn.getHours()) + "-" + pad(dn.getMinutes()) + ".zip"; // month.day.year 24-hour time (a colon can't be used in file names)
   P.check(); dlBlob(fname, zip);
   notify("Backup saved", fname + " was downloaded." + (unread.length ? " Could not read: " + unread.join(", ") + "." : ""));
   await P.finish("Backup ready. Your browser is now saving the file, which can take a minute for a big backup.", 20000); // the panel stays so there is feedback while the browser writes the download
@@ -4041,8 +4041,8 @@ async function restoreSiteDbEntries(dbE, isRep, P, grp, notes, opt = {}) { // re
 }
 async function doImport(file) {
   let ents, m;
-  try { ents = await readZip(file); m = JSON.parse(new TextDecoder().decode(await ents.find(e => e.name === "manifest.json").data())); if (m.app !== "pas-os") throw 0; }
-  catch { return winDialog("That file is not a PAS-OS backup.", [["OK", true]]); }
+  try { ents = await readZip(file); m = JSON.parse(new TextDecoder().decode(await ents.find(e => e.name === "manifest.json").data())); if (m.app !== "ous-os") throw 0; }
+  catch { return winDialog("That file is not a OUS-OS backup.", [["OK", true]]); }
   const parts = [m.apps && `${m.apps.length} apps`, m.files && (m.bgOnly ? "background picture" : `${m.files.length} files`), m.folders && `${m.folders.length} folders`, m.pos && "desktop positions", m.favs && m.favs.length && `${m.favs.length} favorites`, m.winGeo && "window positions", m.startPins && "Start menu tiles", m.pinned && m.pinned.length && "taskbar pins", m.site && `${m.site.keys + (m.site.app || 0)} saved items from other pages and apps${m.site.dbs ? " and " + m.site.dbs + " database" + (m.site.dbs === 1 ? "" : "s") : ""}`, m.secure && "saved passwords (encrypted)", m.settings && "settings"].filter(Boolean);
   if (!parts.length) return winDialog("That backup is empty.", [["OK", true]]);
   const mode = await winDialog(`This backup has: ${parts.join(", ")}.\n\nMerge adds what is missing and skips duplicates (backup settings overwrite the same settings here).\nReplace overwrites those same parts with the backup.`, [["Merge", "m"], ["Replace", "r"], ["Cancel", false]]);
@@ -4133,7 +4133,7 @@ async function doImport(file) {
   await P.finish(P.ended ? "import ended early" : "import finished", P.ended || notes.length ? 10000 : 1500);
   } finally { closeXP(); }
   notify(P.ended ? "Import ended early" : "Import finished", parts.join(", ") + (notes.length ? ". " + notes.join(" ") : ""));
-  if (await winDialog("Import finished. Restart PAS-OS now so everything takes effect (lock screen, windows, update settings)?\n\nThis keeps the page open.", [["Restart now", "y"], ["Later", false]]) === "y") softRestart();
+  if (await winDialog("Import finished. Restart OUS-OS now so everything takes effect (lock screen, windows, update settings)?\n\nThis keeps the page open.", [["Restart now", "y"], ["Later", false]]) === "y") softRestart();
 }
 
 // ===================== RECYCLE BIN =====================
@@ -4260,7 +4260,7 @@ function drawFly() {
     f.innerHTML = `<div class="ac-h"><b>Notifications</b><a data-a="clear">Clear all</a></div><div class="ac-l">${notes.length ? notes.map((n, i) => `<div class="ac-n" data-i="${i}"${n.fn ? ' style="cursor:pointer"' : ""}><b>${esc(n.title)}</b>${n.body ? `<div>${esc(n.body)}</div>` : ""}<small>${new Date(n.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small></div>`).join("") : "<p>No new notifications</p>"}</div><div class="ac-q"><button data-a="theme">${getSettings().theme === "dark" ? "Light mode" : "Dark mode"}</button>${hasPw() && !GUEST ? '<button data-a="lock">Lock</button>' : ""}<button data-a="dnd">${getSettings().dnd ? "Turn on pop-ups" : "Do not disturb"}</button><button data-a="settings">All settings</button></div>`;
   } else if (flyMode === "net") {
     const c = navigator.connection;
-    f.innerHTML = `<b>${navigator.onLine ? "Connected" : "No internet"}</b><p style="margin-top:6px;opacity:.8;font-size:13px">${navigator.onLine ? "PAS-OS can reach the internet." + (c && c.effectiveType ? `<br>Connection: ${c.effectiveType}${c.downlink ? `, about ${c.downlink} Mbps` : ""}` : "") : "Apps you already opened still work offline."}</p>`;
+    f.innerHTML = `<b>${navigator.onLine ? "Connected" : "No internet"}</b><p style="margin-top:6px;opacity:.8;font-size:13px">${navigator.onLine ? "OUS-OS can reach the internet." + (c && c.effectiveType ? `<br>Connection: ${c.effectiveType}${c.downlink ? `, about ${c.downlink} Mbps` : ""}` : "") : "Apps you already opened still work offline."}</p>`;
   } else if (flyMode === "bat" && batt) {
     f.innerHTML = `<b>Battery ${Math.round(batt.level * 100)}%</b><p style="margin-top:6px;opacity:.8;font-size:13px">${batt.charging ? "Charging" : "On battery"}</p>`;
   }
@@ -4476,7 +4476,7 @@ async function runCmd(line, ctx) { // returns the command's output as text. ctx 
     }
     case "ver": case "version": {
       const l = await latestOs(true), t = `Version-${OS_VERSION}\nLatest-${l || "unknown"}`;
-      if (a.toLowerCase() === "notify") notify("PAS-OS version", t.replace("\n", " · "));
+      if (a.toLowerCase() === "notify") notify("OUS-OS version", t.replace("\n", " · "));
       return t;
     }
     case "sys-upd": case "system-update": return (await updateOS(a.toLowerCase() === "force")) || "Updating...";
@@ -4528,7 +4528,7 @@ async function runCmd(line, ctx) { // returns the command's output as text. ctx 
       return rows.join("\n");
     }
     case "date": case "time": { const d = new Date(); return d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) + "  " + d.toLocaleTimeString(); }
-    case "whoami": return (GUEST ? "Guest (temporary, nothing is kept)" : userName()) + " \u00b7 PAS-OS " + OS_VERSION;
+    case "whoami": return (GUEST ? "Guest (temporary, nothing is kept)" : userName()) + " \u00b7 OUS-OS " + OS_VERSION;
     default: return `'${c}' is not a command.`;
   }
 }
@@ -4636,7 +4636,7 @@ async function vshEdit(root, os, id) {
 .vsh .vr.warn .vcm{outline:1px solid #f59e0b}.vsh .vm.warn{color:#f59e0b}
 .vsh .vk{color:var(--mute);font-size:11px;padding-top:7px;text-align:center}
 </style><div class="vsh"><div class="vt"><button data-a="save">Save</button><button data-a="run">Execute</button><button data-a="add">+ New line</button></div>
-<div class="vo"><label title="Stops the whole script if the same command runs more than 20 times in 3 seconds"><input type="checkbox" data-o="antiRepeat">Anti-repeat</label><label><input type="checkbox" data-o="output">Save the output to a text file</label><label><input type="checkbox" data-o="skip">Don't ask to save when closing</label><label><input type="checkbox" data-o="startup">Run when PAS-OS starts</label></div>
+<div class="vo"><label title="Stops the whole script if the same command runs more than 20 times in 3 seconds"><input type="checkbox" data-o="antiRepeat">Anti-repeat</label><label><input type="checkbox" data-o="output">Save the output to a text file</label><label><input type="checkbox" data-o="skip">Don't ask to save when closing</label><label><input type="checkbox" data-o="startup">Run when OUS-OS starts</label></div>
 <div class="vm"></div><div class="vh"><span>#</span><span>Name</span><span>Command</span><span>Wait after</span><span></span></div><div class="vl"></div></div>`;
   const q = s => root.querySelector(s), list = q(".vl"), msg = q(".vm");
   q("[data-o=antiRepeat]").checked = d.antiRepeat; q("[data-o=output]").checked = d.output; q("[data-o=skip]").checked = d.skip; q("[data-o=startup]").checked = d.startup;
@@ -4713,7 +4713,7 @@ const unsavedWins = () => [...wins.values()].filter(w => w.el.querySelector(".wt
 const unsavedMsg = (l, verb) => `These have unsaved changes:\n${l.map(w => "• " + w.el.querySelector(".wt").textContent.replace(/^\*/, "")).join("\n")}\n\n${verb} anyway? Unsaved changes will be lost.`;
 
 async function softRestart() { // closes everything and boots again without reloading, so about:blank survives
-  if (window.__VM) { try { parent.postMessage({ pas: "vm-restart" }, "*"); } catch {} return; } // inside the VM the manager window rebuilds it from the saved edits
+  if (window.__VM) { try { parent.postMessage({ ous: "vm-restart" }, "*"); } catch {} return; } // inside the VM the manager window rebuilds it from the saved edits
   const dirty = unsavedWins();
   if (dirty.length && await winDialog(unsavedMsg(dirty, "Restart"), [["Restart anyway", "y", "danger"], ["Cancel", false]]) !== "y") return;
   [...wins.keys()].forEach(id => closeWin(id, true));
@@ -4755,7 +4755,7 @@ async function updateOS(force) { // returns a message if it did NOT update
   let html;
   try { const r = await fetch(OS_REPO + "index.html?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; html = await r.text(); }
   catch { return "Couldn't download the update."; }
-  if (!/<title>/i.test(html) || !/APPS_JSON/.test(html)) return "That doesn't look like PAS-OS, so it was not installed.";
+  if (!/<title>/i.test(html) || !/APPS_JSON/.test(html)) return "That doesn't look like OUS-OS, so it was not installed.";
   const latest = (html.match(/const OS_VERSION = "([^"]+)"/) || [])[1];
   if (!force && latest && latest === OS_VERSION) return 'Already up to date. Use "sys-upd force" to reinstall anyway.';
   const dirty = unsavedWins();
@@ -4793,7 +4793,7 @@ setInterval(() => {
   if (m && !GUEST && hasPw() && !$(".lock.full,.sleep") && Date.now() - lastAct > m * 60000) lockNow();
 }, 10000);
 
-async function runStartup() { // shortcuts with "Run when PAS-OS starts" ticked
+async function runStartup() { // shortcuts with "Run when OUS-OS starts" ticked
   for (const f of fmeta().filter(x => /\.vsh$/i.test(x.name))) {
     try { const b = await dbGet(f.id, "files"); if (b && vshParse(await b.text()).startup) await runVsh(f.id); } catch {}
   }
@@ -4919,7 +4919,7 @@ Promise.all([Promise.race([bootWork().catch(() => false), new Promise(r => setTi
   if (!catDone) { const d = LS("catalog", null); if (d) addCatalog(d); catP.then(() => { renderIcons(); renderPins(); }); } // the 4s cap hit while the catalog was still loading
   migrateKeys();
   { const seen = LS("seenVer", null); // a notice after the OS changes version (people who had it installed before this feature get one too)
-    if ((seen ? seen !== OS_VERSION : LS("seeded", false))) setTimeout(() => notify("PAS-OS updated", `Version-${OS_VERSION}. Click here to see what's new.`, () => openApp(WHATSNEW)), 1500);
+    if ((seen ? seen !== OS_VERSION : LS("seeded", false))) setTimeout(() => notify("OUS-OS updated", `Version-${OS_VERSION}. Click here to see what's new.`, () => openApp(WHATSNEW)), 1500);
     save("seenVer", OS_VERSION); }
   if (!LS("seeded", false)) { // first run: add the starter apps (even offline); only counts as done once the catalog really loaded
     save("installed", [...new Set([...installed(), ...SEED.map(nm => catalog.find(a => a.name === nm)).filter(Boolean).map(key)])]);

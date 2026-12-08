@@ -1,7 +1,7 @@
-# PAS-OS
-Web OS version of PAS Hub, This OS combines PAS Hub apps & OS-only apps like terminal
+# OUS-OS
+Web OS version of OUS Hub, This OS combines OUS Hub apps & OS-only apps like terminal
 
-why use PAS-OS? 
+why use OUS-OS? 
 - better for those who like personalization
 - everything is easily visible instead of going though tabs
 - many apps launch within the OS, which is easier to manage instead of multiple real tabs on your computer
@@ -33,8 +33,8 @@ A new Cursor menu in Settings. Choose one:
 
 Premade cursors and your own image also have a color or size setting.
 
-The browser can't draw a circle or crosshair as the real cursor, so PAS-OS draws its own cursor on top. Default uses the real one. Inside an app's own page the normal cursor shows, and window edges and text boxes keep theirs.
+The browser can't draw a circle or crosshair as the real cursor, so OUS-OS draws its own cursor on top. Default uses the real one. Inside an app's own page the normal cursor shows, and window edges and text boxes keep theirs.
 
-**Cursor speed (not built yet):** the browser can't change how fast the real cursor moves. It would need PAS-OS to take over the mouse completely, which has side effects (for example apps inside windows would not receive the mouse), so it is left for later.
+**Cursor speed (not built yet):** the browser can't change how fast the real cursor moves. It would need OUS-OS to take over the mouse completely, which has side effects (for example apps inside windows would not receive the mouse), so it is left for later.
 
 All cursor settings are saved with the other settings, so they are included in Export, Import and backups.

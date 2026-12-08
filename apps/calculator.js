@@ -1,4 +1,4 @@
-// PAS-OS native app: Calculator (standard + scientific).
+// OUS-OS native app: Calculator (standard + scientific).
 // You can click the keys or just type: numbers, + - * / ^ ( ) ! %, Enter = equals, Esc = clear.
 // Nothing is run with eval: the expression is read by a small parser (see evaluate).
 // Contract: export default { open(root, os) } — root is the window body, os has storage/setTitle.

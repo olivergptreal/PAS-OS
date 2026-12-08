@@ -1,4 +1,4 @@
-// PAS-OS native app: Clock (clock + world clocks, timer, stopwatch, alarms).
+// OUS-OS native app: Clock (clock + world clocks, timer, stopwatch, alarms).
 // Important: the timer and the alarms only ring while this window is open (you can minimize it, but not close it).
 // Contract: export default { open(root, os) } — root is the window body, os has storage/setTitle/notify.
 

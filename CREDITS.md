@@ -1,6 +1,6 @@
 # Credits
 
-PAS-OS is based on VUS-OS and VUS Hub by NotVladYT (github.com/Cra-Z-Gaming).
+OUS-OS is based on VUS-OS and VUS Hub by NotVladYT (github.com/Cra-Z-Gaming).
 VUS Hub is released under the MIT License:
 
 Copyright (c) 2026 NotVladYT

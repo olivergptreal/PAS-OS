@@ -1,11 +1,11 @@
-// PAS-OS language: Python 3, running inside this browser tab with Pyodide (Python compiled to WebAssembly).
+// OUS-OS language: Python 3, running inside this browser tab with Pyodide (Python compiled to WebAssembly).
 // Installed from the Terminal with:  install python     Run with:  py file.py   or   py -c "print(1 + 1)"
 // A language file is an ES module whose default export is { id, name, version, runtime, install(h), uninstall(), run(o) }.
-// The Terminal downloads this file, keeps it in PAS-OS storage and calls it. Only the one-time download uses the internet.
+// The Terminal downloads this file, keeps it in OUS-OS storage and calls it. Only the one-time download uses the internet.
 
 const PY_VERSION = "0.26.4"; // change this to move to a newer Pyodide (the Terminal then re-downloads the runtime on the next install)
 const BASE = "https://cdn.jsdelivr.net/pyodide/v" + PY_VERSION + "/full/";
-const CACHE = "pas-python-" + PY_VERSION; // the downloaded runtime lives in the browser's Cache Storage under this name
+const CACHE = "ous-python-" + PY_VERSION; // the downloaded runtime lives in the browser's Cache Storage under this name
 const FILES = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];
 const TYPES = { js: "text/javascript", wasm: "application/wasm", zip: "application/zip", json: "application/json" };
 
@@ -28,12 +28,12 @@ async function execute(py, m, post, ask) { // m = { code, name, files: [{name, t
   for (const f of m.files || []) { if (!okPath(f.name)) continue; let d = dir; for (const s of f.name.split("/").slice(0, -1)) { d += "/" + s; try { FS.mkdir(d); } catch (e) { /* already there */ } } before[f.name] = f.text; FS.writeFile(dir + "/" + f.name, f.text); }
   FS.chdir(dir);
   // the folder's own .py files can be imported, and edited ones are loaded again instead of an old copy
-  py.runPython("import sys, builtins\nclass _PASExit(BaseException): pass\ndef _pas_exit(code=None): raise _PASExit(code)\nsys.exit = builtins.exit = builtins.quit = _pas_exit\nif '/home/pyodide' not in sys.path: sys.path.insert(0, '/home/pyodide')\nfor _k in [k for k, v in list(sys.modules.items()) if str(getattr(v, '__file__', '') or '').startswith('/home/pyodide')]: del sys.modules[_k]");
-  py.globals.set("_pas_argv", JSON.stringify([m.name && m.name !== "<string>" ? m.name : "-c"].concat(m.args || []))); // py file.py a b  ->  sys.argv == ["file.py", "a", "b"]
-  py.runPython("import sys, json\nsys.argv = json.loads(_pas_argv)\ndel _pas_argv");
+  py.runPython("import sys, builtins\nclass _OUSExit(BaseException): pass\ndef _ous_exit(code=None): raise _OUSExit(code)\nsys.exit = builtins.exit = builtins.quit = _ous_exit\nif '/home/pyodide' not in sys.path: sys.path.insert(0, '/home/pyodide')\nfor _k in [k for k, v in list(sys.modules.items()) if str(getattr(v, '__file__', '') or '').startswith('/home/pyodide')]: del sys.modules[_k]");
+  py.globals.set("_ous_argv", JSON.stringify([m.name && m.name !== "<string>" ? m.name : "-c"].concat(m.args || []))); // py file.py a b  ->  sys.argv == ["file.py", "a", "b"]
+  py.runPython("import sys, json\nsys.argv = json.loads(_ous_argv)\ndel _ous_argv");
   if (ask && py._module && py._module.jspiSupported) { // input() pauses Python until the Terminal sends a line (needs a browser that can pause WebAssembly, e.g. recent Chrome/Edge)
-    py.globals.set("_pas_ask", ask);
-    py.runPython("import builtins\ntry:\n    from pyodide.ffi import run_sync\nexcept ImportError:\n    run_sync = None\nif run_sync:\n    def _pas_input(prompt=''):\n        try:\n            r = run_sync(_pas_ask(str(prompt)))\n        except RuntimeError:\n            raise EOFError('input() is not available in this browser')\n        if r is None:\n            raise EOFError('EOF when reading a line')\n        return r\n    builtins.input = _pas_input\nclass _PASStdin:\n    def readline(self, size=-1):\n        try:\n            return input() + '\\n'\n        except EOFError:\n            return ''\n    def read(self, size=-1):\n        out = []\n        while True:\n            l = self.readline()\n            if not l: break\n            out.append(l)\n        return ''.join(out)\n    def __iter__(self): return self\n    def __next__(self):\n        l = self.readline()\n        if not l: raise StopIteration\n        return l\n    def isatty(self): return False\n    def fileno(self): return 0\nif run_sync:\n    sys.stdin = _PASStdin()");
+    py.globals.set("_ous_ask", ask);
+    py.runPython("import builtins\ntry:\n    from pyodide.ffi import run_sync\nexcept ImportError:\n    run_sync = None\nif run_sync:\n    def _ous_input(prompt=''):\n        try:\n            r = run_sync(_ous_ask(str(prompt)))\n        except RuntimeError:\n            raise EOFError('input() is not available in this browser')\n        if r is None:\n            raise EOFError('EOF when reading a line')\n        return r\n    builtins.input = _ous_input\nclass _OUSStdin:\n    def readline(self, size=-1):\n        try:\n            return input() + '\\n'\n        except EOFError:\n            return ''\n    def read(self, size=-1):\n        out = []\n        while True:\n            l = self.readline()\n            if not l: break\n            out.append(l)\n        return ''.join(out)\n    def __iter__(self): return self\n    def __next__(self):\n        l = self.readline()\n        if not l: raise StopIteration\n        return l\n    def isatty(self): return False\n    def fileno(self): return 0\nif run_sync:\n    sys.stdin = _OUSStdin()");
   }
   try { await py.loadPackagesFromImports(m.code, { messageCallback: s => post("status", s), errorCallback: s => post("err", s) }); } catch (e) { /* if a package can't load, the import error shows when the code runs */ }
   if (/\b(urllib|requests|http\.client)\b/.test(m.code + "\n" + (m.files || []).filter(f => /\.py$/i.test(f.name)).map(f => f.text).join("\n"))) { // urllib and requests can't open sockets in a browser: pyodide-http sends them through the browser's own networking instead
@@ -46,7 +46,7 @@ async function execute(py, m, post, ask) { // m = { code, name, files: [{name, t
   try { await py.runPythonAsync(m.code, { globals: g }); }
   catch (e) {
     const t = String((e && e.message) || e);
-    const ex = t.match(/(^|\n)(_PASExit|SystemExit)(: (\w+))?\s*$/); // sys.exit() and exit() end the program, they are not errors
+    const ex = t.match(/(^|\n)(_OUSExit|SystemExit)(: (\w+))?\s*$/); // sys.exit() and exit() end the program, they are not errors
     if (ex) { if (ex[4] && ex[4] !== "0" && ex[4] !== "None") { ok = false; post("err", "Exited with code " + ex[4]); } }
     else { ok = false; post("err", cleanTrace(t, m.name)); }
   }
@@ -151,7 +151,7 @@ export default {
   id: "python", name: "Python", version: "1", runtime: "pyodide-" + PY_VERSION,
 
   async install(h) { // h = { say(text), status(text) }. Returns "installed" or "current" (nothing new was needed)
-    for (const n of await caches.keys()) if (n.startsWith("pas-python-") && n !== CACHE) await caches.delete(n); // an older runtime is replaced
+    for (const n of await caches.keys()) if (n.startsWith("ous-python-") && n !== CACHE) await caches.delete(n); // an older runtime is replaced
     const cache = await caches.open(CACHE), missing = [];
     for (const f of FILES) if (!(await cache.match(BASE + f))) missing.push(f);
     if (!missing.length) return "current";
@@ -173,7 +173,7 @@ export default {
 
   async uninstall() {
     killWorker();
-    for (const n of await caches.keys()) if (n.startsWith("pas-python-")) await caches.delete(n);
+    for (const n of await caches.keys()) if (n.startsWith("ous-python-")) await caches.delete(n);
   },
 
   run,

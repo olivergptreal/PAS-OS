@@ -1,4 +1,4 @@
-// PAS Gallery: photos, videos and music from your Files (native app, uses os.sys).
+// OUS Gallery: photos, videos and music from your Files (native app, uses os.sys).
 export default {
   open(root, os) {
     const sys = os.sys;

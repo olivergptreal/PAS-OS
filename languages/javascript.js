@@ -1,4 +1,4 @@
-// PAS-OS language: JavaScript, run in a Web Worker (so a stuck program can be stopped, and it can't touch the OS page).
+// OUS-OS language: JavaScript, run in a Web Worker (so a stuck program can be stopped, and it can't touch the OS page).
 // Installed from the Terminal with:  install javascript     Run with:  js file.js   or   js -c "console.log(1 + 1)"
 // A language file is an ES module whose default export is { id, name, version, runtime, install(h), uninstall(), run(o) }.
 // Nothing is downloaded: the browser already has JavaScript, "install" just adds the commands.

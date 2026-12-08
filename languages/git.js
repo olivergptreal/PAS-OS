@@ -1,4 +1,4 @@
-// PAS-OS language: Git, a small git for the Terminal that works in the browser through GitHub's web API.
+// OUS-OS language: Git, a small git for the Terminal that works in the browser through GitHub's web API.
 // Installed from the Terminal with:  install git     Then:  git clone https://github.com/user/repo
 // Nothing is downloaded: the browser already has everything, "install" just adds the git command.
 // A language file is an ES module whose default export is { id, name, version, runtime, install(h), uninstall(), run(o) }.
@@ -407,7 +407,7 @@ async function cmdCommit(R, args, o) {
   const message = msg.join("\n\n").trim(); if (!message) throw new GitError('Add a message: git commit -m "what you changed"');
   if (auto) { const s = await statusInfo(R); for (const [p, k] of s.unstaged) { if (k === "deleted") pushIndex(R, p, null, s.T); else { const m = s.W.get(p); if (m.sha) { await stageBlob(R, m.sha, m); pushIndex(R, p, m.sha, s.T); } } } }
   const d = { ...R.st.index }; if (!Object.keys(d).length) throw new GitError("Nothing to commit. Use git add <file> first (or git commit -a for files git already tracks).");
-  const head = headSha(R), name = store(o, "gitUserName") || "PAS-OS User", email = store(o, "gitUserEmail") || "pas-os@users.noreply.github.com";
+  const head = headSha(R), name = store(o, "gitUserName") || "OUS-OS User", email = store(o, "gitUserEmail") || "ous-os@users.noreply.github.com";
   const sha = await sha1hex(enc.encode("commit\0" + Date.now() + Math.random() + message + JSON.stringify(d)));
   R.st.commits[sha] = { sha, parents: head ? [head] : [], message, author: { name, email }, time: Date.now(), d };
   R.st.branches[R.st.branch] = sha; R.st.index = {}; R.dirty = true;
@@ -595,7 +595,7 @@ function cmdConfig(o, args, out) { // user.name, user.email and the GitHub token
 }
 function cmdLsFiles(R, s) { R.out(Object.keys(s.X).sort().join("\n")); }
 
-const HELP = `git (mini git for PAS-OS, through the GitHub web API)
+const HELP = `git (mini git for OUS-OS, through the GitHub web API)
   git clone <url> [folder] [-b branch]   download a GitHub repository
   git init                               start a repository in this folder
   git status | add <file|.> | rm | restore [--staged] <file> | reset [--hard]
@@ -609,7 +609,7 @@ Pushing and private repositories need a GitHub personal access token. Merges, st
 async function main(o, env) {
   const args = (o.args || []).slice(), cmd = args.shift(), out = t => o.print(String(t));
   if (!cmd || cmd === "help" || cmd === "-h" || cmd === "--help") return out(HELP);
-  if (cmd === "--version" || cmd === "version" || cmd === "-v") return out("git version 2.0 (PAS-OS mini git)");
+  if (cmd === "--version" || cmd === "version" || cmd === "-v") return out("git version 2.0 (OUS-OS mini git)");
   if (cmd === "clone") return cmdClone(env, o, args);
   if (cmd === "init") return cmdInit(env, o);
   if (cmd === "config") return cmdConfig(o, args, out);

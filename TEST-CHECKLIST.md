@@ -1,4 +1,4 @@
-# PAS-OS test checklist (Chromebook / Chrome)
+# OUS-OS test checklist (Chromebook / Chrome)
 
 Tick each line. Write down anything odd (what you clicked, what you expected, what happened). Push the new files to GitHub first, then reload the OS.
 

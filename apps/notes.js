@@ -1,4 +1,4 @@
-// PAS-OS native app: Notes (quick notes + code editor).
+// OUS-OS native app: Notes (quick notes + code editor).
 // Notes save by themselves. New: tabs, search, find and replace, and a note can be linked to a real file in Files
 // (Open from Files / Save to Files); a linked note keeps its file up to date as you type.
 // Contract: export default { open(root, os) } — root is the window body, os has storage/setTitle/close/notify/sys.

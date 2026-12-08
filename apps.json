@@ -1,30 +1,30 @@
 {
  "updated": "December 8, 2026",
- "message": "Welcome to PAS-OS!",
+ "message": "Welcome to OUS-OS!",
  "apps": [
   {
-   "name": "PAS Launcher",
+   "name": "OUS Launcher",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/main/Apps/VUSL",
    "desc": "Main game hub — V17.4",
    "icon": "🎮",
    "color": "green"
   },
   {
-   "name": "PAS AI",
-   "url": "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps/PAS-AI.html",
+   "name": "OUS AI",
+   "url": "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps/OUS-AI.html",
    "desc": "Chat with AI, no API key needed. Quick mode needs no account; Pro mode uses a free Puter account",
    "icon": "AI",
    "color": "green"
   },
   {
-   "name": "PAS D.C",
+   "name": "OUS D.C",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Chat-DM/Chat-DM.html",
-   "desc": "PAS Dm+Chat & Discord Layout",
+   "desc": "OUS Dm+Chat & Discord Layout",
    "icon": "VDC",
    "color": ""
   },
   {
-   "name": "PAS Links",
+   "name": "OUS Links",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-Links",
    "desc": "A community based linkbin, share links or just use them",
    "icon": "Links",
@@ -40,7 +40,7 @@
   {
    "name": "MZK PLAYA",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/MZK",
-   "desc": "Listen to music on PAS",
+   "desc": "Listen to music on OUS",
    "icon": "MZK",
    "color": "blue"
   },
@@ -68,19 +68,19 @@
   {
    "name": "Chat Room",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-Chat",
-   "desc": "Talk to people who also use PAS Hub",
+   "desc": "Talk to people who also use OUS Hub",
    "icon": "Chat",
    "color": "blue"
   },
   {
-   "name": "PAS DM's",
+   "name": "OUS DM's",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Apps/VUS-DM",
    "desc": "add your friends and message them privately - V2",
    "icon": "DM",
    "color": "white"
   },
   {
-   "name": "PAS Scratch",
+   "name": "OUS Scratch",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/scratch-editor/refs/heads/develop/scratch-launcher.html",
    "desc": "Scratch editor (~200MB). Vanilla for now",
    "icon": "SE",
@@ -159,7 +159,7 @@
    "color": ""
   },
   {
-   "name": "PAS Calendar",
+   "name": "OUS Calendar",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/VUS-Calendar.html",
    "desc": "a calander made by Ricky #767280",
    "icon": "",

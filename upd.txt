@@ -20,7 +20,7 @@
 12.5.2026 4:02 PM
 - New Terminal commands for .vexe programs: package <folder> (also vexe) packs a folder into a .vexe, unpack <file> turns one back into a folder to edit, details <file> shows what is inside, and run name.vexe starts it. They are in help, in the commands list, and they complete with Tab.
 - Right-click a .vexe > Details shows its start page, number of files, size, when it was made and whether this OS made it.
-- Big pictures, sounds and videos inside a .vexe were already read straight from the package without copying them into memory, so nothing changes there. If PAS-OS itself is opened from a file on your computer (not from a web address), a file over 30 MB inside a .vexe is left out and a message says so.
+- Big pictures, sounds and videos inside a .vexe were already read straight from the package without copying them into memory, so nothing changes there. If OUS-OS itself is opened from a file on your computer (not from a web address), a file over 30 MB inside a .vexe is left out and a message says so.
 
 12.5.2026 3:51 PM
 - Big .vexe packages now load with a progress panel in the corner (current file, a bar, and Cancel). Packaging a big folder shows the same panel, and Cancel works there too.
@@ -123,7 +123,7 @@
 - Opening an html file from your files now loads the css, js, images and fonts that sit next to it, like a normal website. Right-click a folder > Open website (index.html) also works.
 
 11.15.2026 8:00 PM
-- New Virtual Machine app (Start menu, or right-click the taskbar): runs a safe copy of PAS-OS in a sandbox with its own empty storage. Nothing you do inside it can change your real files. A red VM badge in its taskbar shows you are inside it. Close the window to shut it down.
+- New Virtual Machine app (Start menu, or right-click the taskbar): runs a safe copy of OUS-OS in a sandbox with its own empty storage. Nothing you do inside it can change your real files. A red VM badge in its taskbar shows you are inside it. Close the window to shut it down.
 - Windows are easier to resize: bigger edge and corner grab areas, and a drag now keeps going until you let go of the mouse button, even if you move fast or leave the window or screen. Esc cancels it.
 
 11.15.2026 7:00 PM
