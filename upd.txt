@@ -1,3 +1,8 @@
+12.8.2026 6:29 PM
+- OUS AI is rebuilt and much smarter: pick from fast, smart and think-harder models (or search hundreds more), make pictures with /image or the 🎨 button, attach or paste pictures and files for it to look at, talk with the 🎤 button, have answers read out loud, and set up memory so it remembers things about you in every chat.
+- OUS AI also got chat search, pinned chats, renaming, export to a file, code coloring, and Save and Run buttons on code.
+- Fixed: OUS AI and OUS Code Studio said they couldn't reach the AI. The free service they used for no-account chat stopped working without a key, so both now run on a free Puter account (sign in once, no API key).
+
 12.8.2026 6:22 PM
 - New: the Olive GPT Archive is on the Desktop. It opens inside an OUS-OS window, and the window's Open in new tab button opens it in its own browser tab.
 

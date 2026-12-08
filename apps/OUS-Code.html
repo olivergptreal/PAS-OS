@@ -110,7 +110,7 @@ button{cursor:pointer}
       <div id="quick"></div>
       <div id="aiBox"><textarea id="aiIn" rows="2" placeholder="Ask the AI to build, fix or explain your code…"></textarea><button id="aiSend" title="Send">➤</button></div>
       <div id="aiFoot">Engine
-        <select id="engine"><option value="pollinations">Quick (no account)</option><option value="puter">Pro (free Puter account)</option></select>
+        <button class="b" id="signBtn" style="padding:2px 8px;font-size:11.5px">Sign in</button>
         <select id="model"></select>
       </div>
     </div>
@@ -239,19 +239,18 @@ $("#undoBtn").onclick = () => { const prev = undoStack.pop(); if (prev === undef
 
 // ---------- AI ----------
 const MODELS = {
-  pollinations: [["openai", "OpenAI"], ["mistral", "Mistral"], ["deepseek", "DeepSeek"]],
   puter: [["gpt-5.4-nano", "GPT-5.4 nano"], ["gpt-5.5", "GPT-5.5"], ["claude-sonnet-5-5", "Claude Sonnet 5.5"], ["gemini-2.5-flash", "Gemini 2.5 Flash"], ["deepseek-chat", "DeepSeek"]]
 };
 const QUICK = [["Fix errors", "Find and fix any bugs or errors in my code."], ["Explain", "Explain how my code works, step by step, for a beginner."], ["Make it look better", "Make the design look modern and polished without changing what it does."], ["Add comments", "Add helpful comments to my code."], ["Make a game", "Replace my code with a fun, complete little browser game (one HTML file)."]];
-let ai = Object.assign({ engine: "pollinations", model: { pollinations: "openai", puter: "gpt-5.4-nano" } }, LS.get("ai", {}));
-let busy = false, abort = null, lastPoll = 0;
+let ai = Object.assign({ model: { puter: "gpt-5.4-nano" } }, LS.get("ai", {})); ai.engine = "puter"; // Pollinations stopped allowing use without a key, so Puter is the only engine
+let busy = false, abort = null;
 
 function fillAI() {
-  $("#engine").value = ai.engine;
   $("#model").innerHTML = MODELS[ai.engine].map(([id, n]) => `<option value="${id}">${n}</option>`).join("");
   $("#model").value = ai.model[ai.engine]; if (!$("#model").value) $("#model").selectedIndex = 0;
 }
-$("#engine").onchange = () => { ai.engine = $("#engine").value; LS.set("ai", ai); fillAI(); };
+async function acct() { try { await loadPuter(); const on = puter.auth.isSignedIn(); $("#signBtn").textContent = on ? "Sign out" : "Sign in"; return on; } catch { return false; } }
+$("#signBtn").onclick = async () => { try { await loadPuter(); if (puter.auth.isSignedIn()) puter.auth.signOut(); else await puter.auth.signIn(); } catch { toast("Sign-in was closed or blocked. Allow pop-ups and try again."); } acct(); };
 $("#model").onchange = () => { ai.model[ai.engine] = $("#model").value; LS.set("ai", ai); };
 $("#quick").innerHTML = QUICK.map((q, i) => `<button data-q="${i}">${q[0]}</button>`).join("");
 $("#quick").onclick = e => { const b = e.target.closest("[data-q]"); if (!b) return; $("#aiIn").value = QUICK[b.dataset.q][1]; aiSend(); };
@@ -295,7 +294,7 @@ function renderMsg(m, idx) {
 function renderChat() {
   const log = $("#aiLog"); log.innerHTML = "";
   const chat = proj().chat || (proj().chat = []);
-  if (!chat.length) log.innerHTML = `<div class="m a"><p>Hi! I can <b>build</b>, <b>fix</b>, <b>explain</b> or <b>improve</b> your code. Tell me what you want, like "add a score counter" or "make a platformer game". When I change your code, press <b>Apply to editor</b>.</p><p style="color:var(--dim);font-size:12px">No API key needed. Quick mode works right away; Pro mode uses a free Puter account for smarter models.</p></div>`;
+  if (!chat.length) log.innerHTML = `<div class="m a"><p>Hi! I can <b>build</b>, <b>fix</b>, <b>explain</b> or <b>improve</b> your code. Tell me what you want, like "add a score counter" or "make a platformer game". When I change your code, press <b>Apply to editor</b>.</p><p style="color:var(--dim);font-size:12px">No API key needed: sign in once with a free Puter account (button under the chat box).</p></div>`;
   chat.forEach((m, i) => log.appendChild(renderMsg(m, i)));
   log.scrollTop = log.scrollHeight;
 }
@@ -318,7 +317,8 @@ async function aiSend() {
   const onText = t => { out += t; const n = performance.now(); if (n - shown > 60) { shown = n; live.innerHTML = mdLite(out.replace(/```(?:html?|)\s*\n([\s\S]*)$/i, (m0, body) => "```\nWriting code… " + body.split("\n").length + " lines\n```")); $("#aiLog").scrollTop = 1e9; } };
   try {
     abort = new AbortController();
-    if (ai.engine === "puter") await askPuter(messages, onText); else await askPollinations(messages, onText);
+    await loadPuter(); if (!puter.auth.isSignedIn()) throw new Error("SIGNIN");
+    await askPuter(messages, onText);
     if (!out.trim()) throw new Error("The AI sent back an empty answer. Try again.");
     chat.push({ role: "assistant", content: out });
   } catch (err) {
@@ -330,31 +330,12 @@ async function aiSend() {
 }
 function friendly(err) {
   const m = String(err && err.message || err);
-  if (/429|rate|too many/i.test(m)) return "Quick mode is busy (about one message every 15 seconds). Wait a moment and try again, or switch to Pro below.";
+  if (m === "SIGNIN") return "Sign in to your free Puter account first (the Sign in button under this box). There's no API key.";
+  if (/insufficient|funds|credit|limit|quota|429/i.test(m)) return "Your free Puter allowance for this model is used up for now. Pick another model below or try later.";
   if (/Failed to fetch|NetworkError|load failed/i.test(m)) return "Couldn't reach the AI. Check your internet, or switch engines below.";
   return "Something went wrong: " + m;
 }
 const sleep = (ms, signal) => new Promise((res, rej) => { const t = setTimeout(res, ms); signal?.addEventListener("abort", () => { clearTimeout(t); rej(new DOMException("stop", "AbortError")); }); });
-async function askPollinations(messages, onText) {
-  const wait = 15000 - (Date.now() - lastPoll);
-  if (lastPoll && wait > 0) await sleep(wait, abort.signal);
-  lastPoll = Date.now();
-  const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: ai.model.pollinations || "openai", messages, stream: true, referrer: "ous-os" }) });
-  if (!r.ok) throw new Error(r.status + " " + (await r.text().catch(() => "")).slice(0, 200));
-  if (!/event-stream/.test(r.headers.get("content-type") || "")) { const t = await r.text(); try { const j = JSON.parse(t); onText(j.choices?.[0]?.message?.content || t); } catch { onText(t); } return; }
-  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
-  for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    buf += dec.decode(value, { stream: true }); let i;
-    while ((i = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-      if (!line.startsWith("data:")) continue;
-      const data = line.slice(5).trim(); if (data === "[DONE]") return;
-      try { const d = JSON.parse(data).choices?.[0]?.delta?.content; if (d) onText(d); } catch {}
-    }
-  }
-}
 let puterReady = null;
 const loadPuter = () => window.puter ? Promise.resolve() : (puterReady ||= new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://js.puter.com/v2/"; s.onload = res; s.onerror = () => { puterReady = null; rej(new Error("Couldn't load Puter. Switch to Quick mode below.")); }; document.head.appendChild(s); }));
 async function askPuter(messages, onText) {
@@ -365,7 +346,7 @@ async function askPuter(messages, onText) {
 $("#aiSend").onclick = aiSend;
 $("#aiIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); aiSend(); } });
 
-fillAI(); loadProject();
+fillAI(); loadProject(); acct();
 window.addEventListener("beforeunload", save);
 })();
 </script>
