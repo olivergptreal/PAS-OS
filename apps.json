@@ -89,10 +89,10 @@
  ],
  "tools": [
   {
-   "name": "AI Code Editor",
-   "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/Tools/AI-HTML-Studio",
-   "desc": "Code editor with AI — replace, add, and delete specific lines",
-   "icon": "CE",
+   "name": "OUS Code Studio",
+   "url": "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps/OUS-Code.html",
+   "desc": "Code editor with live preview and an AI helper, no API key needed",
+   "icon": "</>",
    "color": "violet"
   },
   {
