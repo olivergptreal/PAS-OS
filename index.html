@@ -371,7 +371,7 @@ html[data-tb=right] #toasts{right:calc(var(--tbv) + 12px);bottom:12px}
 // ===================== CONFIG =====================
 const APPS_JSON = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps.json";
 const OS_REPO   = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/";
-const OS_VERSION = "12.8.2026 5:15 PM"; // release date and time (m.d.yyyy h:mm AM/PM). Change it when you release a new index.html. It's the only place the version lives, and this line must keep this exact shape: const OS_VERSION = "...";
+const OS_VERSION = "12.8.2026 6:22 PM"; // release date and time (m.d.yyyy h:mm AM/PM). Change it when you release a new index.html. It's the only place the version lives, and this line must keep this exact shape: const OS_VERSION = "...";
 
 // Native apps: a .js file that does `export default { open(root, os) {...} }`.
 // Point "url" at any raw link; update the link here when you edit an app.
@@ -392,7 +392,8 @@ const NATIVE = [
   { name: "Solitaire", url: OS_REPO + "apps/solitaire.js", desc: "Klondike solitaire, draw 1 or 3", icon: "svg:cards", color: "green", category: "apps", type: "native", w: 820, h: 640 },
   { name: "2048", url: OS_REPO + "apps/game2048.js", desc: "Slide and join tiles to reach 2048", icon: "svg:g2048", color: "amber", category: "apps", type: "native", w: 520, h: 640 }
 ];
-const SEED = ["Notes", "OUS Launcher", "OUS AI"]; // installed on first run
+const SEED = ["Notes", "OUS Launcher", "OUS AI", "Olive GPT Archive"]; // installed on first run
+const LATE_SEED = ["Olive GPT Archive"]; // put on the Desktop once for people who set up OUS-OS before these apps existed (removing it later keeps it removed)
 // "What's new" is read from upd.txt in the OS repo (newest version at the top).
 
 // ===================== HELPERS =====================
@@ -4945,6 +4946,8 @@ Promise.all([Promise.race([bootWork().catch(() => false), new Promise(r => setTi
     save("installed", [...new Set([...installed(), ...SEED.map(nm => catalog.find(a => a.name === nm)).filter(Boolean).map(key)])]);
     if (ok) save("seeded", true);
   }
+  { const done = LS("lateSeeded", []), add = LATE_SEED.filter(nm => !done.includes(nm)).map(nm => catalog.find(a => a.name === nm)).filter(Boolean); // each late app is added only once
+    if (add.length) { save("installed", [...new Set([...installed(), ...add.map(key)])]); save("lateSeeded", [...done, ...add.map(a => a.name)]); } }
   renderIcons(); renderPins();
   const resumed = !!sessionStorage.getItem("vos_restore"); restoreWins(); autoUpdate(false, resumed); remindUpdates(); checkOsUpdate(); if (!resumed) runStartup(); // background; skipped when auto update is off
   if (sessionStorage.getItem("vos_ok")) sessionStorage.removeItem("vos_ok"); else lockNow();

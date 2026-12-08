@@ -1,3 +1,6 @@
+12.8.2026 6:22 PM
+- New: the Olive GPT Archive is on the Desktop. It opens inside an OUS-OS window, and the window's Open in new tab button opens it in its own browser tab.
+
 12.8.2026 5:15 PM
 - New apps: Paint, Weather, Calendar, Camera, Voice Recorder, Sticky Notes and System Info. Open them from the Start menu.
 - New games: Minesweeper, Solitaire and 2048.

@@ -3,6 +3,15 @@
  "message": "Welcome to OUS-OS!",
  "apps": [
   {
+   "name": "Olive GPT Archive",
+   "url": "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps/olive-archive.html",
+   "desc": "Every Olive GPT game in one place, plus the members-only chat",
+   "icon": "🫒",
+   "color": "lime",
+   "w": 1100,
+   "h": 720
+  },
+  {
    "name": "OUS Launcher",
    "url": "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/main/Apps/VUSL",
    "desc": "Main game hub — V17.4",

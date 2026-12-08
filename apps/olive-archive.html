@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Olive GPT Archive</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0f0c; color: #e8f0e0; font: 13px 'Segoe UI', system-ui, sans-serif; }
+  .wrap { display: flex; flex-direction: column; height: 100%; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #141811; border-bottom: 1px solid #263021; }
+  .bar b { flex: 1; font-weight: 600; }
+  .bar b span { color: #8bc34a; }
+  .bar button { font: inherit; color: #e8f0e0; background: #1d2418; border: 1px solid #2f3b28; padding: 4px 10px; cursor: pointer; }
+  .bar button:hover { border-color: #8bc34a; }
+  iframe { flex: 1; width: 100%; border: 0; background: #0d0f0c; }
+  .off { flex: 1; display: none; place-items: center; text-align: center; padding: 20px; color: #a9b8a0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <b>Olive GPT <span>Archive</span></b>
+    <button id="reload" title="Reload">⟳ Reload</button>
+    <button id="tab" title="Open the archive in a new browser tab">↗ Open in new tab</button>
+  </div>
+  <iframe id="site" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe>
+  <div class="off" id="off">You're offline. Connect to the internet to open the Olive GPT Archive.</div>
+</div>
+<script>
+  // The archive is its own website on GitHub Pages; this window just shows it inside OUS-OS.
+  const URL_ = "https://olivergptreal.github.io/olive-gpt-archive/";
+  const site = document.getElementById("site"), off = document.getElementById("off");
+  function load() {
+    const online = navigator.onLine;
+    off.style.display = online ? "none" : "grid";
+    site.style.display = online ? "" : "none";
+    if (online) site.src = URL_;
+  }
+  document.getElementById("reload").onclick = load;
+  document.getElementById("tab").onclick = () => window.open(URL_, "_blank", "noopener");
+  addEventListener("online", load);
+  load();
+</script>
+</body>
+</html>
