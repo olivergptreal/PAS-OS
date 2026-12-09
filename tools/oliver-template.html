@@ -37,6 +37,7 @@
     <div class="av">🫒</div>
     <div><h1>Oliver GPT</h1><small id="sub"></small></div>
     <div class="sp"></div>
+    <button class="tg" id="smart" title="Let a free AI answer anything my built-in tricks can't">✨ Smart</button>
     <button class="tg" id="pig" title="Oliver answers in Pig Latin">🐷 Pig Latin</button>
     <button class="tg" id="clr">Clear</button>
   </header>
@@ -125,7 +126,7 @@ const JOKES = ["Why did the scarecrow win an award? He was outstanding in his fi
 const FACTS = ["Octopuses have three hearts.", "A day on Venus is longer than a year on Venus.", "Bananas are botanically berries, but strawberries aren't.", "A group of flamingos is called a flamboyance.", "Sharks are older than trees.", "Wombat droppings are cube-shaped.", "The dot over a lowercase i or j is called a tittle.", "\"Typewriter\" can be typed using only the top row of a keyboard.", "Honey found in ancient Egyptian tombs was still edible after thousands of years.", "Pig Latin isn't a real language from anywhere: it's a word game people have played for generations."];
 const HELP = "Here's what I'm good at:\n• Chat, jokes and fun facts\n• \"anagrams of listen\", \"rhymes with cat\", \"words that start with pre\", \"words that end with tion\", \"words containing qu\"\n• \"is blorp a word?\" (I check my 120,000 words and suggest fixes), \"spell necessary\", \"random word\"\n• \"translate hello world to Pig Latin\" or just type Pig Latin and I'll answer in Pig Latin\n• \"speak Pig Latin\" / \"speak English\" (or use the 🐷 button)\n• Games: \"play hangman\", \"scramble banana\", \"roll a dice\", \"flip a coin\"\n• Quick math: \"what is 12 * (3 + 4)\"";
 
-let S = {}; try { S = JSON.parse(localStorage.getItem("ous_oliver") || "{}"); } catch {} // storage can be blocked (for example when opened from a file)
+let S = { smart: true }; try { S = JSON.parse(localStorage.getItem("ous_oliver") || "{}"); } catch {} // storage can be blocked (for example when opened from a file)
  S.pig = !!S.pig; S.log = S.log || []; S.name = S.name || null;
 const save = () => { S.log = S.log.slice(-80); try { localStorage.setItem("ous_oliver", JSON.stringify(S)); } catch {} };
 let hang = null, noPig = false;
@@ -198,41 +199,76 @@ function think(raw) {
   const mash = l.replace(/[^a-z]/g, "");
   if (mash.length >= 5 && !/\s/.test(l) && (/(asdf|qwer|zxcv|hjkl|sdfg|dfgh|jkl;|uiop)/.test(mash) || !/[aeiouy]/.test(mash) || /^(.{1,3})\1{2,}$/.test(mash) || (!known(mash) && mash.length >= 7 && (mash.match(/[aeiouy]/g) || []).length / mash.length < 0.2))) return pick(["That looks like keyboard smashing! My best translation: \"" + toPig(mash.slice(0, 8)) + "\". 😄", "Ooh, a fancy keyboard solo! 🎹 I'm going to say it means \"hello\".", "I don't have that word, but I do respect the typing. Try again, or say \"help\"."]);
   if (/^(.)\1{3,}$/.test(l.replace(/\s/g, "")) || /^(?:(\w+)\s+)\1(?:\s+\1)+$/.test(l)) return pick(["I see what you did there. 👀 Say it again, I dare you.", "Repeating yourself is a great way to make a word sound weird. Try saying it ten times fast!"]);
-  // nothing matched: look at the words you used
+  return null; // no built-in trick matched: send() asks Smart mode, then fallback()
+}
+
+/* ---------- when no trick matches: friendly guesses from the shape of the message ---------- */
+let tipShown = false;
+function fallback(raw) {
+  const t = raw.trim().replace(/[!?.]+$/, "").trim(), l = t.toLowerCase(); let m;
+  const smartTip = () => { if (tipShown || S.smart === false) return ""; tipShown = true; return "\n\n(Tip: press the ✨ Smart button at the top and sign in with a free Puter account, and I can chat about anything, not just my built-in tricks.)"; };
+  const FEEL = { sad: "I'm sorry you're feeling sad. I'm here to chat, or I can try to cheer you up with a joke.", upset: "That sounds rough. Want to talk about it, or hear a joke?", down: "I'm sorry you're feeling down. Want a joke or a fun fact?", lonely: "I'm glad you're talking to me. I'm just a chatbot, but I'm happy to keep you company.", tired: "Sounds like you could use a break. Maybe stretch, drink some water, and come back for a word game?", sleepy: "Sleepy time! Or at least, \"eepsay\" time in Pig Latin.", bored: "Bored? Let's fix that: try \"play hangman\", \"anagrams of listen\" or \"tell me a joke\".", hungry: "I can't eat, but I'd vote for tacos. 🌮", happy: "Yay, I love that! What made your day?", excited: "Ooh, exciting! Tell me everything.", angry: "That sounds frustrating. Deep breath. Want to tell me what happened?", mad: "That sounds frustrating. Want to tell me what happened?", scared: "That sounds scary. If it's something serious, please talk to someone you trust.", nervous: "Nerves are normal. You've got this.", stressed: "That sounds stressful. A little break and some water can help.", great: "Awesome, love to hear it!", good: "Glad to hear it!", fine: "Fine is fine. Want a word game to spice it up?", okay: "Okay is okay. Want a joke?", ok: "Okay is okay. Want a joke?" };
+  if ((m = l.match(/^i(?:'m| am| feel| am feeling|'m feeling)\s+(?:so |very |really |kinda |a little )?([a-z]+)/)) && FEEL[m[1]]) return FEEL[m[1]];
+  if ((m = l.match(/^i\s+(like|love|enjoy|hate|dislike|want|need|have|got|play|made|saw|ate|watched)\s+(.+)/))) { const v = m[1], o = m[2]; return pick(/hate|dislike/.test(v) ? ["Fair enough: " + o + " isn't for everyone.", "Ha, strong feelings about " + o + "! What's the worst part?"] : /want|need/.test(v) ? ["You " + v + " " + o + "? I hope you get it!", "Sounds like " + o + " is important to you."] : ["You " + v + " " + o + "? Nice! What's the best part?", "Cool, " + o + " sounds fun. How did you get into it?"]) + smartTip(); }
+  if ((m = l.match(/^(?:do|can|will|would|could|are|is|did|should|have|does)\s+(?:you|u)\s+(.+)/))) return pick(["I'm just a chatbot, so I can't really " + m[1] + ", but I'd love to hear what you think about it.", "Ha, good question! I can't " + m[1] + " myself, but I can play a word game with you."]) + smartTip();
+  if (/^(what|why|how|who|where|when|which|whose)\b/.test(l)) return "That's a great question, but my built-in brain is mostly words, games and jokes, so I'd just be guessing. Here's something I do know: " + pick(FACTS) + smartTip();
+  if (/^(can|could|will|would) you\b|^please\b|^(tell|show|give|make|write|draw|explain|teach|help)\b/.test(l)) return "I'd love to help, but that's bigger than my built-in tricks (words, jokes, math, hangman and Pig Latin). Say \"help\" to see the full list." + smartTip();
   const ws = (l.match(/[a-z']+/g) || []).filter(w => w.length > 1);
   const odd = ws.filter(w => !known(w) && !known(w.replace(/'s$/, "")) && !/'/.test(w));
-  if (odd.length) { const n = near(odd[0]); return "Hmm, \"" + odd[0] + "\" isn't one of my 120,000 words." + (n.length ? " Did you mean " + list(n.slice(0, 3)) + "?" : "") + " Say \"help\" to see what I can do."; }
+  if (odd.length) { const n = near(odd[0]); return "I don't have \"" + odd[0] + "\" in my 120,000 words" + (n.length ? ", but it's close to " + list(n.slice(0, 3)) : "") + ". Is it slang, a name, or a typo? Say \"help\" for what I can do." + smartTip(); }
   const key = ws.filter(w => RANK.get(w) > 400).sort((a, b) => RANK.get(b) - RANK.get(a))[0];
-  if (key) return pick(["Interesting. \"" + key + "\" is a great word: " + key.length + " letters, and it rhymes with " + (rhymes(key)[0] || "nothing I know") + ". Tell me more!", "Tell me more about " + key + ". (Or try \"help\" to see my word games.)", "I'm best with words, games and jokes, but I'm curious: what do you like about " + key + "?"]);
-  return pick(["Tell me more!", "I'm listening. Say \"help\" for ideas.", "Want a joke, a word puzzle, or some Pig Latin?"]);
+  if (key) return pick(["Interesting! Fun fact about \"" + key + "\": it has " + key.length + " letters, it's number " + (RANK.get(key) + 1).toLocaleString() + " in how common my words are, and in Pig Latin it's \"" + pigWord(key).toLowerCase() + "\".", "\"" + key + "\" rhymes with " + (rhymes(key).slice(0, 3).join(", ") || "nothing I know") + ". Not sure what to say about the rest, but I'm listening!"]) + smartTip();
+  return pick(["Hmm, I'm not sure what to do with that, but I'm listening.", "That one's beyond my built-in tricks. Say \"help\" to see what I can do."]) + smartTip();
+}
+
+/* ---------- Smart mode: a free Puter AI answers anything the built-in tricks can't ---------- */
+let puterP = null; const ctx = [];
+function loadPuter() { if (window.puter) return Promise.resolve(window.puter); return puterP ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://js.puter.com/v2/"; sc.onload = () => ok(window.puter); sc.onerror = () => { puterP = null; no(new Error("offline")); }; document.head.append(sc); }); }
+const smartReady = () => !!(window.puter && puter.auth && puter.auth.isSignedIn());
+async function smart(q) {
+  if (S.smart === false || !smartReady()) return null;
+  const sys = "You are Oliver GPT, a friendly, witty chatbot that lives inside OUS-OS, a browser desktop. You know about 120,000 English words and speak fluent Pig Latin (the app turns your answers into Pig Latin when the user wants that, so always answer in normal English). Keep replies short and fun: one to four sentences, no headings. Be kid-friendly and honest, and say so if you don't know something. If the user says something silly or random, play along and make it funny." + (S.name ? " The user's name is " + S.name + "." : "");
+  const msgs = [{ role: "system", content: sys }, ...ctx.slice(-12), { role: "user", content: q }];
+  try {
+    const r = await Promise.race([puter.ai.chat(msgs, { model: "gpt-5.4-nano", temperature: 0.8 }), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 30000))]);
+    let t = r?.message?.content ?? r?.text ?? (typeof r === "string" ? r : ""); if (Array.isArray(t)) t = t.map(x => x.text || "").join("");
+    return String(t).trim() || null;
+  } catch { return null; }
 }
 
 /* ---------- chat window ---------- */
-const log = document.getElementById("log"), inp = document.getElementById("in"), pigBtn = document.getElementById("pig");
+const smartBtn = document.getElementById("smart"), log = document.getElementById("log"), inp = document.getElementById("in"), pigBtn = document.getElementById("pig");
 function add(who, text, keep = true) {
   const d = document.createElement("div"); d.className = "m " + who; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight;
   if (keep) { S.log.push([who, text]); save(); } return d;
 }
-function syncPig() { pigBtn.classList.toggle("on", S.pig); }
+function syncPig() { pigBtn.classList.toggle("on", S.pig); smartBtn.classList.toggle("on", S.smart !== false && smartReady()); smartBtn.textContent = S.smart === false ? "✨ Smart: off" : smartReady() ? "✨ Smart: on" : "✨ Smart: sign in"; }
 const DATA = /^(Anagrams of|Words |Hangman!|Your word:|Yes, |Yes!|I don't have|I couldn't find|Nothing |You already|You got|Out of lives|Okay, the word|The longest|\d+ \(d|.* = -?[\d.e+]+$|.* has \d+ letters|[a-z_ ]+\s{3}\(lives:|[A-Z ]( - [A-Z])+$)/;
 async function send(text) {
   text = text.trim(); if (!text) return; add("u", text);
   const wasPig = looksPig(text) && !/pig\s*latin/i.test(text); let q = text;
   const dots = add("o", "", false); dots.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
-  noPig = false; let ans;
-  try { if (wasPig) q = fromPig(text); ans = think(q); } catch { ans = "Oops, I tripped over my own words. Try that again?"; }
-  if (DATA.test(ans)) noPig = true; // lists, boards and math stay in English so they stay correct
+  noPig = false; let ans, viaSmart = false;
+  try { if (wasPig) q = fromPig(text); ans = think(q); if (ans === null) { ans = await smart(q); if (ans === null) ans = fallback(q); else { noPig = false; viaSmart = true; } } ctx.push({ role: "user", content: q }, { role: "assistant", content: ans }); } catch { ans = "Oops, I tripped over my own words. Try that again?"; }
+  if (!viaSmart && DATA.test(ans)) noPig = true; // lists, boards and math stay in English so they stay correct
   if ((S.pig || wasPig) && !noPig) ans = toPig(ans);
   if (wasPig && !noPig) ans = "(I read that as: " + q + ")\n" + ans;
   await new Promise(r => setTimeout(r, 250 + Math.min(700, ans.length * 5)));
   dots.remove(); add("o", ans); syncPig();
 }
 document.getElementById("f").onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ""; send(v); };
+smartBtn.onclick = async () => { // a click is needed to open the sign-in window
+  if (S.smart !== false && smartReady()) { S.smart = false; save(); syncPig(); return add("o", "Smart mode is off. I'll use only my built-in tricks."); }
+  S.smart = true; save();
+  try { await loadPuter(); if (!smartReady()) await puter.auth.signIn(); } catch { add("o", "I couldn't reach the sign-in service. Check your connection (or allow pop-ups) and try again."); }
+  syncPig(); if (smartReady()) add("o", "Smart mode is on! Now I can chat about almost anything.");
+};
 pigBtn.onclick = () => { S.pig = !S.pig; save(); syncPig(); add("o", S.pig ? "Igpay Atinlay odemay ison-ay!" : "Back to English!"); };
 document.getElementById("clr").onclick = () => { S.log = []; hang = null; save(); log.innerHTML = ""; start(); };
 const chips = ["Tell me a joke", "Speak Pig Latin", "Anagrams of listen", "Rhymes with cat", "Play hangman", "Translate good morning to Pig Latin", "Random word", "Help"];
 const cb = document.getElementById("chips"); chips.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.onclick = () => send(c); cb.append(b); });
 function start() { add("o", "Hi, I'm Oliver GPT! I know " + WORDS.length.toLocaleString() + " English words and I speak Pig Latin fluently. Try the buttons below, or say \"help\".", true); }
+loadPuter().then(syncPig).catch(() => {}); // get the Smart-mode library ready in the background
 S.log.forEach(([w, t]) => add(w, t, false)); if (!S.log.length) start(); syncPig(); inp.focus();
 </script>
 </body>
