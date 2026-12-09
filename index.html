@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OUS-OS</title>
 <style>
-:root{--bg:#000;--el:#202020;--card:#2b2b2b;--hover:#3a3a3a;--bd:#3d3d3d;--fg:#fff;--mute:#a6a6a6;--dim:#767676;--ac:#0078d7;--ac2:#4cc2ff;--danger:#e81123;--tb:40px;--font:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:Consolas,'JetBrains Mono',monospace}
+:root{--bg:#0b100c;--el:#171d18;--card:#212a23;--hover:#2d382f;--bd:#34413a;--fg:#f4f7ef;--mute:#aab8a8;--dim:#7d8b7b;--ac:#7fae2f;--ac2:#c3e86b;--danger:#e5484d;--tb:40px;--font:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:Consolas,'JetBrains Mono',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;user-select:none}
 input,select,button{font-family:var(--font)}
@@ -345,6 +345,52 @@ html[data-tb=left] #flyout{right:auto;left:var(--tbv);bottom:0;max-height:100%;b
 html[data-tb=right] #flyout{right:var(--tbv);bottom:0;max-height:100%;border-right:0;border-bottom:1px solid #3a3a3a}
 html[data-tb=left] #toasts{right:auto;left:calc(var(--tbv) + 12px);bottom:12px}
 html[data-tb=right] #toasts{right:calc(var(--tbv) + 12px);bottom:12px}
+
+/* ----- OUS look: olive palette, rounded windows, leaf logo (layout and class names unchanged) ----- */
+.win-logo{width:20px;height:20px;gap:3px}
+.win-logo i{background:linear-gradient(135deg,#c3e86b,#7fae2f)}
+.win-logo i:nth-child(1){border-radius:100% 0 100% 0}.win-logo i:nth-child(2){border-radius:0 100% 0 100%}
+.win-logo i:nth-child(3){border-radius:0 100% 0 100%}.win-logo i:nth-child(4){border-radius:100% 0 100% 0}
+#boot{background:radial-gradient(ellipse at 50% 40%,#1c2a1d 0,#0b100c 70%)}
+.spin{border-color:#2d382f;border-top-color:var(--ac2)}
+.win{border-radius:12px;border:1px solid #2f3b32;box-shadow:0 10px 32px rgba(0,0,0,.55)}
+.win.focus{border-color:color-mix(in srgb,var(--ac) 70%,#2f3b32);box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 0 1px color-mix(in srgb,var(--ac) 25%,transparent)}
+.win.max{border-radius:0}
+.bar{background:#1d251f;border-bottom:1px solid #2a352d}
+.win.focus .bar{background:linear-gradient(180deg,#26312a,#1d251f)}
+.wt{font-weight:600;letter-spacing:.2px}
+.bar button{width:42px;height:32px}
+.bar button:hover{background:rgba(195,232,107,.14)}
+.bar button.x{border-top-right-radius:11px}.win.max .bar button.x{border-radius:0}
+.bar button.x:hover{background:var(--danger)}
+.icon{border-radius:10px}
+.icon:hover{background:rgba(195,232,107,.12);border-color:rgba(195,232,107,.25)}
+#taskbar{background:rgba(14,20,15,.9);border-top:1px solid #2a352d;box-shadow:0 -6px 20px rgba(0,0,0,.3)}
+#startBtn:hover,#startBtn.on{background:rgba(195,232,107,.16)}
+#searchBtn{background:#1d251f;border:1px solid #34413a;border-radius:16px;color:#aab8a8}
+.sys:hover,.pin:hover,.task:hover{background:rgba(195,232,107,.12)}
+.task{background:rgba(195,232,107,.07);border-radius:8px 8px 0 0}.task.active{background:rgba(195,232,107,.2)}
+#start{background:rgba(18,25,19,.97);border:1px solid #34413a;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);overflow:hidden}
+.st-l{border-right-color:#27322a}
+.st-l input{background:#1d251f;border:1px solid #34413a;border-radius:16px;padding:9px 14px}
+.tile{border-radius:10px}.tile:hover{border-color:rgba(195,232,107,.6)}
+#ctx{border-radius:10px}
+::-webkit-scrollbar-thumb{background:#3d4b40;border-radius:6px}::-webkit-scrollbar-track{background:#171d18}
+.lock{background:radial-gradient(ellipse at 50% 30%,rgba(40,60,38,.55),rgba(8,12,9,.6));backdrop-filter:blur(10px)}
+.lock.full{background:radial-gradient(ellipse at 50% 25%,rgba(30,46,31,.94),rgba(7,10,8,.97));backdrop-filter:blur(40px)}
+.lk-time{font-weight:300;letter-spacing:-1px;background:linear-gradient(180deg,#fff,#c3e86b);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=light]{--bg:#f2f5ee;--el:#fff;--card:#eef2e8;--hover:#e1e8d9;--bd:#cfd8c6;--fg:#142016;--mute:#4f5f50;--dim:#75836f;--ac:#5f8c1c;--ac2:#4b7a10}
+[data-theme=light] .win{border-color:#c4cfb9;box-shadow:0 10px 30px rgba(30,50,20,.22)}
+[data-theme=light] .bar{background:#e9efe2;border-bottom-color:#d3dccb}[data-theme=light] .win.focus .bar{background:linear-gradient(180deg,#fff,#eef3e8)}
+[data-theme=light] #taskbar{background:rgba(238,243,232,.94);border-top-color:#cfd8c6}
+[data-theme=light] #startBtn .win-logo i{background:linear-gradient(135deg,#7fae2f,#4b7a10)}
+[data-theme=light] #searchBtn{background:#fff;border-color:#c4cfb9;color:#4f5f50}
+[data-theme=light] #start{background:rgba(247,250,243,.98);border-color:#cfd8c6}
+[data-theme=light] .st-l{border-right-color:#dde5d4}[data-theme=light] .st-l input{background:#fff;border-color:#c4cfb9;color:#142016}
+html[data-tb=top] #taskbar{border-top:0;border-bottom:1px solid #2a352d}html[data-tb=top] #start{border-radius:0 0 14px 14px;border:1px solid #34413a;border-top:0}
+html[data-tb=left] #taskbar,html[data-tb=right] #taskbar{border-top:0}
+html[data-tb=left] #start{border-radius:0 14px 14px 0}html[data-tb=right] #start{border-radius:14px 0 0 14px}
+
 </style>
 </head>
 <body>
@@ -371,7 +417,7 @@ html[data-tb=right] #toasts{right:calc(var(--tbv) + 12px);bottom:12px}
 // ===================== CONFIG =====================
 const APPS_JSON = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/apps.json";
 const OS_REPO   = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/";
-const OS_VERSION = "12.8.2026 6:29 PM"; // release date and time (m.d.yyyy h:mm AM/PM). Change it when you release a new index.html. It's the only place the version lives, and this line must keep this exact shape: const OS_VERSION = "...";
+const OS_VERSION = "12.9.2026 3:46 AM"; // release date and time (m.d.yyyy h:mm AM/PM). Change it when you release a new index.html. It's the only place the version lives, and this line must keep this exact shape: const OS_VERSION = "...";
 
 // Native apps: a .js file that does `export default { open(root, os) {...} }`.
 // Point "url" at any raw link; update the link here when you edit an app.
@@ -3109,7 +3155,7 @@ async function applyTheme() {
   document.documentElement.dataset.theme = s.theme;
   r.setProperty("--ac", s.accent); r.setProperty("--ac2", s.theme === "light" ? s.accent : `color-mix(in srgb, ${s.accent} 65%, white)`);
   const px = ICON_PX[s.iconSize] || 42; r.setProperty("--cw", px + 38 + "px"); r.setProperty("--rh", px + 50 + "px");
-  let bg = s.theme === "light" ? "radial-gradient(ellipse at 70% 40%,rgba(255,255,255,.6),transparent 55%),linear-gradient(135deg,#8cc4f4,#3a90dc 55%,#a8d8ff)" : "radial-gradient(ellipse at 70% 40%,rgba(80,190,255,.55),transparent 55%),linear-gradient(135deg,#031a3a,#0a4a96 55%,#1688d9)";
+  let bg = s.theme === "light" ? "radial-gradient(ellipse at 72% 35%,rgba(255,255,230,.65),transparent 55%),linear-gradient(135deg,#cfe6a0,#8fbf4a 55%,#e6f2b8)" : "radial-gradient(ellipse at 72% 35%,rgba(195,232,107,.35),transparent 55%),radial-gradient(ellipse at 15% 90%,rgba(40,120,90,.4),transparent 50%),linear-gradient(135deg,#07120b,#17361f 55%,#2c5a26)";
   if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
   if (s.bgMode === "color") bg = s.bgColor;
   else if (s.bgMode === "link" && s.bgLink) bg = `url("${s.bgLink}") center/cover no-repeat, #000`;

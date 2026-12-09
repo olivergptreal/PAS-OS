@@ -1,3 +1,8 @@
+12.9.2026 3:46 AM
+- New default wallpaper: a deep olive-green gradient (dark theme) and a soft leaf-green one (light theme). Wallpapers you picked yourself stay.
+- OUS-OS has its own look now. The layout is the same (desktop icons, taskbar, Start menu, windows), but it has a new olive-green color scheme, rounded windows with softer title bars, a rounder Start menu and search box, a new leaf-shaped OUS logo for the boot screen and Start button, and a new glowing lock screen clock.
+- The light theme and every taskbar position (bottom, top, left, right) got matching colors.
+
 12.8.2026 6:29 PM
 - OUS AI is rebuilt and much smarter: pick from fast, smart and think-harder models (or search hundreds more), make pictures with /image or the 🎨 button, attach or paste pictures and files for it to look at, talk with the 🎤 button, have answers read out loud, and set up memory so it remembers things about you in every chat.
 - OUS AI also got chat search, pinned chats, renaming, export to a file, code coloring, and Save and Run buttons on code.
