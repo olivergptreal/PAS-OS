@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oliver GPT</title>
+<style>
+  :root { --bg:#0e1410; --card:#18211a; --bd:#2c3a2f; --fg:#eef4e8; --mute:#9db09b; --ac:#8bc34a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--bg); color:var(--fg); font:14px 'Segoe UI',system-ui,sans-serif; }
+  .app { display:flex; flex-direction:column; height:100%; max-width:900px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--bd); }
+  .av { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#c3e86b,#7fae2f); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  header h1 { font-size:16px; } header small { display:block; color:var(--mute); font-size:11px; }
+  header .sp { flex:1; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .tg { border:1px solid var(--bd); background:var(--card); border-radius:16px; padding:5px 12px; font-size:12px; }
+  .tg:hover { border-color:var(--ac); } .tg.on { background:var(--ac); border-color:var(--ac); color:#0e1410; font-weight:600; }
+  #log { flex:1; overflow-y:auto; padding:16px 14px; display:flex; flex-direction:column; gap:10px; user-select:text; }
+  .m { max-width:82%; padding:9px 13px; border-radius:16px; line-height:1.5; white-space:pre-wrap; word-wrap:break-word; }
+  .m.o { background:var(--card); border:1px solid var(--bd); align-self:flex-start; border-bottom-left-radius:4px; }
+  .m.u { background:var(--ac); color:#0e1410; align-self:flex-end; border-bottom-right-radius:4px; }
+  .dots span { display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:var(--mute); animation:b 1s infinite; } .dots span:nth-child(2){animation-delay:.15s} .dots span:nth-child(3){animation-delay:.3s}
+  @keyframes b { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-4px);opacity:1} }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 8px; }
+  .chips button { border:1px solid var(--bd); background:transparent; border-radius:14px; padding:4px 11px; font-size:12px; color:var(--mute); }
+  .chips button:hover { border-color:var(--ac); color:var(--fg); }
+  form { display:flex; gap:8px; padding:10px 14px 14px; border-top:1px solid var(--bd); }
+  form input { flex:1; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:10px 16px; color:var(--fg); outline:none; }
+  form input:focus { border-color:var(--ac); }
+  form button { background:var(--ac); color:#0e1410; border:0; border-radius:20px; padding:0 20px; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="av">🫒</div>
+    <div><h1>Oliver GPT</h1><small id="sub"></small></div>
+    <div class="sp"></div>
+    <button class="tg" id="pig" title="Oliver answers in Pig Latin">🐷 Pig Latin</button>
+    <button class="tg" id="clr">Clear</button>
+  </header>
+  <div id="log"></div>
+  <div class="chips" id="chips"></div>
+  <form id="f"><input id="in" placeholder="Say something, or try: anagrams of listen" autocomplete="off"><button>Send</button></form>
+</div>
+<script>
+"use strict";
+/* Oliver GPT: a chatbot that runs fully inside this page (no account, no key, works offline).
+   It knows a 120,000-word English list, which it uses for spelling help, word games, anagrams,
+   rhymes and for reading and writing Pig Latin. It is not a large language model: it is best at
+   words, games, jokes, quick math and friendly chat. */
+const WORDS = "__WORDS__".split(" ");
+const RANK = new Map(); WORDS.forEach((w, i) => RANK.set(w, i));
+const known = w => RANK.has(w.toLowerCase());
+document.getElementById("sub").textContent = WORDS.length.toLocaleString() + " words · speaks Pig Latin";
+
+/* ---------- Pig Latin ---------- */
+function pigWord(w) {
+  if (/^[A-Z]{2,}$/.test(w) && !/[AEIOU]/.test(w)) return w; // acronyms like GPT stay as they are
+  const lower = w.toLowerCase(); let out;
+  if (/^[aeiou]/.test(lower)) out = lower + "way";
+  else {
+    let i = 0;
+    while (i < lower.length) { const c = lower[i]; if ("aeiou".includes(c)) break; if (c === "y" && i > 0) break; if (c === "q" && lower[i + 1] === "u") { i += 2; continue; } i++; }
+    out = i >= lower.length ? lower + "ay" : lower.slice(i) + lower.slice(0, i) + "ay";
+  }
+  return recase(w, out);
+}
+function recase(src, out) {
+  const letters = src.replace(/[^A-Za-z]/g, "");
+  if (letters.length > 1 && letters === letters.toUpperCase()) return out.toUpperCase();
+  if (/^[A-Z]/.test(src)) return out[0].toUpperCase() + out.slice(1);
+  return out;
+}
+const toPig = t => t.replace(/[A-Za-z][A-Za-z']*/g, pigWord);
+
+function unpigWord(w) { // back to English: try every way the front letters could have been moved, keep the most common real word
+  const l = w.toLowerCase(), cands = [];
+  if (l.endsWith("way") && l.length > 3) cands.push(l.slice(0, -3));
+  if (l.endsWith("yay") && l.length > 3) cands.push(l.slice(0, -3));
+  if (l.endsWith("ay") && l.length > 2) { const s = l.slice(0, -2); for (let k = 1; k <= Math.min(5, s.length - 1); k++) cands.push(s.slice(s.length - k) + s.slice(0, s.length - k)); }
+  let best = null, br = 1e9; for (const c of cands) { const r = RANK.get(c); if (r !== undefined && r < br) { br = r; best = c; } }
+  if (!best) { // not a known word (a name, slang...): guess by moving the trailing consonants back
+    if (l.endsWith("way")) best = l.slice(0, -3);
+    else if (l.endsWith("ay")) { const s = l.slice(0, -2), m = s.match(/[^aeiou]{1,3}$/); best = m && m[0].length < s.length ? m[0] + s.slice(0, -m[0].length) : s; }
+    else best = l;
+  }
+  return recase(w, best);
+}
+const fromPig = t => t.replace(/[A-Za-z][A-Za-z']*/g, unpigWord);
+function looksPig(t) { const ws = t.match(/[A-Za-z]+/g) || []; if (ws.length < 2) return false; const ay = ws.filter(w => /ay$/i.test(w) && w.length > 2).length; return ay / ws.length >= 0.6; }
+
+/* ---------- word tools ---------- */
+function lev(a, b, max) { // edit distance, gives up past max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); cur.push(v); if (v < lo) lo = v; } if (lo > max) return max + 1; prev = cur; }
+  return prev[b.length];
+}
+function near(w, n = 4) { // closest real words, most common first
+  w = w.toLowerCase(); for (const max of [1, 2]) { const out = []; for (const c of WORDS) { if (Math.abs(c.length - w.length) <= max && c !== w && lev(w, c, max) <= max) { out.push(c); if (out.length >= n) break; } } if (out.length) return out; } return [];
+}
+let anaIdx = null;
+const sortL = w => [...w].sort().join("");
+function anagrams(w) { if (!anaIdx) { anaIdx = new Map(); for (const x of WORDS) { const k = sortL(x); (anaIdx.get(k) || anaIdx.set(k, []).get(k)).push(x); } } return (anaIdx.get(sortL(w)) || []).filter(x => x !== w); }
+const tail = w => (w.match(/[aeiouy]+[^aeiouy]*$/) || [w.slice(-2)])[0];
+function rhymes(w) { const t = tail(w); if (t.length < 2) return []; return WORDS.slice(0, 60000).filter(x => x !== w && x.endsWith(t) && x.length <= w.length + 3 && tail(x) === t).slice(0, 24); }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const list = a => a.join(", ");
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ---------- small math ---------- */
+function calc(src) {
+  const s = src.replace(/[x×]/gi, "*").replace(/÷/g, "/").replace(/\s+/g, ""); let i = 0;
+  const e = () => { let v = t(); while (s[i] === "+" || s[i] === "-") { const o = s[i++], r = t(); v = o === "+" ? v + r : v - r; } return v; };
+  const t = () => { let v = p(); while (s[i] === "*" || s[i] === "/" || s[i] === "%") { const o = s[i++], r = p(); v = o === "*" ? v * r : o === "/" ? v / r : v % r; } return v; };
+  const p = () => { const b = u(); if (s[i] === "^") { i++; return Math.pow(b, p()); } return b; };
+  const u = () => { if (s[i] === "-") { i++; return -u(); } if (s[i] === "(") { i++; const v = e(); if (s[i] === ")") i++; return v; } const m = s.slice(i).match(/^\d*\.?\d+/); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); };
+  const v = e(); if (i < s.length || !isFinite(v)) throw 0; return +v.toPrecision(12);
+}
+
+/* ---------- content ---------- */
+const JOKES = ["Why did the scarecrow win an award? He was outstanding in his field.", "I told my computer I needed a break. Now it won't stop sending me vacation ads.", "Why don't eggs tell jokes? They'd crack each other up.", "What do you call a fake noodle? An impasta.", "Why did the olive break up with the pickle? It needed some space in the jar.", "I used to hate facial hair, but then it grew on me.", "What's a pirate's favorite letter? You'd think R, but it's the C.", "Why can't you trust stairs? They're always up to something.", "What did the zero say to the eight? Nice belt.", "How do you organize a space party? You planet.", "Why did the bicycle fall over? It was two tired.", "I would tell you a construction joke, but I'm still working on it.", "What do you call cheese that isn't yours? Nacho cheese.", "Why do programmers prefer dark mode? Because light attracts bugs.", "What did one wall say to the other? I'll meet you at the corner."];
+const FACTS = ["Octopuses have three hearts.", "A day on Venus is longer than a year on Venus.", "Bananas are botanically berries, but strawberries aren't.", "A group of flamingos is called a flamboyance.", "Sharks are older than trees.", "Wombat droppings are cube-shaped.", "The dot over a lowercase i or j is called a tittle.", "\"Typewriter\" can be typed using only the top row of a keyboard.", "Honey found in ancient Egyptian tombs was still edible after thousands of years.", "Pig Latin isn't a real language from anywhere: it's a word game people have played for generations."];
+const HELP = "Here's what I'm good at:\n• Chat, jokes and fun facts\n• \"anagrams of listen\", \"rhymes with cat\", \"words that start with pre\", \"words that end with tion\", \"words containing qu\"\n• \"is blorp a word?\" (I check my 120,000 words and suggest fixes), \"spell necessary\", \"random word\"\n• \"translate hello world to Pig Latin\" or just type Pig Latin and I'll answer in Pig Latin\n• \"speak Pig Latin\" / \"speak English\" (or use the 🐷 button)\n• Games: \"play hangman\", \"scramble banana\", \"roll a dice\", \"flip a coin\"\n• Quick math: \"what is 12 * (3 + 4)\"";
+
+let S = {}; try { S = JSON.parse(localStorage.getItem("ous_oliver") || "{}"); } catch {} // storage can be blocked (for example when opened from a file)
+ S.pig = !!S.pig; S.log = S.log || []; S.name = S.name || null;
+const save = () => { S.log = S.log.slice(-80); try { localStorage.setItem("ous_oliver", JSON.stringify(S)); } catch {} };
+let hang = null, noPig = false;
+
+function hangShow() { return hang.word.split("").map(c => hang.got.has(c) ? c : "_").join(" ") + "   (lives: " + hang.lives + (hang.wrong.length ? ", missed: " + hang.wrong.join(" ") : "") + ")"; }
+function hangGuess(g) {
+  g = g.toLowerCase();
+  if (g.length > 1) { if (g === hang.word) { const w = hang.word; hang = null; return "Yes! The word was " + w + ". You win! 🎉"; } hang.lives--; }
+  else { if (hang.got.has(g) || hang.wrong.includes(g)) return "You already tried " + g + ". " + hangShow(); if (hang.word.includes(g)) hang.got.add(g); else { hang.wrong.push(g); hang.lives--; } }
+  if ([...hang.word].every(c => hang.got.has(c))) { const w = hang.word; hang = null; return "You got it: " + w + "! 🎉"; }
+  if (hang.lives <= 0) { const w = hang.word; hang = null; return "Out of lives! The word was " + w + ". Say \"play hangman\" to go again."; }
+  return hangShow();
+}
+
+/* ---------- the brain: one message in, one English answer out ---------- */
+function think(raw) {
+  const t = raw.trim().replace(/[!?.]+$/, "").trim(), l = t.toLowerCase(); let m;
+  if (hang) { if (/^(quit|stop|give up|exit)$/.test(l)) { const w = hang.word; hang = null; return "Okay, the word was " + w + "."; } if ((m = l.match(/^(?:guess\s+)?([a-z])$/)) || (m = l.match(/^guess\s+([a-z]+)$/))) return hangGuess(m[1]); if (/^[a-z]{4,}$/.test(l) && l.length === hang.word.length) return hangGuess(l); }
+  if (/^(hi|hello|hey|yo|sup|howdy|greetings|good (morning|afternoon|evening))\b/.test(l)) return pick(["Hello" + (S.name ? ", " + S.name : "") + "! I'm Oliver GPT. Ask me for a joke, a word puzzle, or tell me to speak Pig Latin.", "Hey" + (S.name ? " " + S.name : "") + "! What are we playing with today: words, jokes or Pig Latin?"]);
+  if (/(speak|talk|switch to|use|go|answer in|reply in)\s+(in\s+)?pig\s*latin|pig\s*latin\s*(mode)?\s*on/.test(l)) { S.pig = true; return "Pig Latin mode is on. Say \"speak English\" to switch back."; }
+  if (/(speak|talk|switch to|use|go back to|answer in|reply in)\s+(in\s+)?english|pig\s*latin\s*(mode)?\s*off|stop (speaking )?pig\s*latin/.test(l)) { S.pig = false; return "Back to plain English!"; }
+  if ((m = t.match(/^(?:please\s+)?(?:translate|convert)\s+(.+?)\s+(?:from|out of)\s+pig\s*latin$/i)) || (m = t.match(/^(?:from pig\s*latin|unpig|decode pig\s*latin)\s*[:\-]?\s*(.+)$/i))) { noPig = true; return fromPig(m[1].replace(/^["“]|["”]$/g, "")); }
+  if ((m = t.match(/^(?:please\s+)?(?:translate|say|write|convert)\s+(.+?)\s+(?:to|in|into)\s+pig\s*latin$/i)) || (m = t.match(/(?:to|in|into)\s+pig\s*latin\s*[:\-]\s*(.+)$/i)) || (m = t.match(/^pig\s*latin\s*[:\-]\s*(.+)$/i))) { noPig = true; return toPig(m[1].replace(/^["“]|["”]$/g, "")); }
+  if (/play\s+(a\s+game\s+of\s+)?hangman|hangman/.test(l)) { const pool = WORDS.slice(300, 12000).filter(w => w.length >= 5 && w.length <= 9); hang = { word: pick(pool), got: new Set(), wrong: [], lives: 7 }; return "Hangman! I'm thinking of a " + hang.word.length + "-letter word. Guess a letter (or the whole word).\n" + hangShow(); }
+  if ((m = l.match(/^(?:what'?s|what is|calculate|compute|solve|how much is)?\s*([\d\s+\-*/().^%x×÷]+)$/)) && /\d/.test(m[1]) && /[+\-*/^%x×÷]/.test(m[1])) { try { return m[1].trim() + " = " + calc(m[1]); } catch { return "I couldn't work that one out. Try something like 12 * (3 + 4)."; } }
+  if ((m = l.match(/(?:anagrams?|unscramble)\s+(?:of|for)?\s*([a-z]+)/))) { const r = anagrams(m[1]); return r.length ? "Anagrams of " + m[1] + ": " + list(r.slice(0, 20)) : "I don't know any other words made from the letters of " + m[1] + "."; }
+  if ((m = l.match(/rhymes?\s+with\s+([a-z]+)/))) { const r = rhymes(m[1]); return r.length ? "Words that rhyme with " + m[1] + ": " + list(r) : "I couldn't find a rhyme for " + m[1] + "."; }
+  if ((m = l.match(/words?\s+(?:that\s+)?(?:start|begin)(?:s|ning)?\s+with\s+([a-z]+)/))) { const r = WORDS.filter(w => w.startsWith(m[1]) && w !== m[1]).slice(0, 25); return r.length ? "Words starting with " + m[1] + ": " + list(r) : "Nothing starts with " + m[1] + "."; }
+  if ((m = l.match(/words?\s+(?:that\s+)?end(?:s|ing)?\s+(?:with|in)\s+([a-z]+)/))) { const r = WORDS.filter(w => w.endsWith(m[1]) && w !== m[1]).slice(0, 25); return r.length ? "Words ending in " + m[1] + ": " + list(r) : "Nothing ends in " + m[1] + "."; }
+  if ((m = l.match(/words?\s+(?:that\s+)?contain(?:ing)?\s+([a-z]+)/))) { const r = WORDS.filter(w => w.includes(m[1]) && w !== m[1]).slice(0, 25); return r.length ? "Words containing " + m[1] + ": " + list(r) : "Nothing contains " + m[1] + "."; }
+  if ((m = l.match(/^is\s+["']?([a-z]+)["']?\s+(?:a|an)\s+(?:real\s+)?word/)) || (m = l.match(/^(?:spell\s*check|check the spelling of)\s+["']?([a-z]+)/))) { if (known(m[1])) return "Yes, " + m[1] + " is in my 120,000 words (it's number " + (RANK.get(m[1]) + 1).toLocaleString() + " in how common it is)."; const n = near(m[1]); return n.length ? "I don't have \"" + m[1] + "\". Did you mean " + list(n) + "?" : "I don't have \"" + m[1] + "\" and nothing close to it."; }
+  if ((m = l.match(/^spell\s+(?:the word\s+)?["']?([a-z]+)/))) return m[1].toUpperCase().split("").join(" - ");
+  if ((m = l.match(/(?:how many letters (?:are )?in|how long is(?: the word)?)\s+["']?([a-z]+)/))) return m[1] + " has " + m[1].length + " letters.";
+  if ((m = l.match(/^(?:reverse|backwards?)\s+(.+)/))) { noPig = true; return [...m[1]].reverse().join(""); }
+  if ((m = l.match(/^scramble\s+(?:the word\s+)?([a-z]+)/))) { let a = [...m[1]]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join("") + "  (can you unscramble it?)"; }
+  if (/longest word/.test(l)) { const w = WORDS.reduce((a, b) => b.length > a.length ? b : a); return "The longest word in my list is \"" + w + "\" (" + w.length + " letters)."; }
+  if (/how many words|vocabulary|how much do you know/.test(l)) return "I know " + WORDS.length.toLocaleString() + " English words, plus every word of Pig Latin you can make from them.";
+  if (/random word|word of the day|give me a (new )?word|surprise me/.test(l)) { const w = pick(WORDS.slice(2000, 60000)); return "Your word: " + w + "\nIn Pig Latin: " + pigWord(w).toLowerCase() + "\nIt rhymes with: " + (list(rhymes(w).slice(0, 5)) || "nothing I know"); }
+  if (/\bjoke\b|make me laugh|something funny/.test(l)) return pick(JOKES);
+  if (/fun fact|\bfact\b|tell me something/.test(l)) return pick(FACTS);
+  if (/flip (a )?coin|coin flip|heads or tails/.test(l)) return pick(["Heads!", "Tails!"]);
+  if ((m = l.match(/roll\s+(?:a\s+|an\s+)?(?:d(\d+)|(\d+)[- ]sided|dice|die)?/)) && /\broll\b/.test(l)) { const n = +(m[1] || m[2] || 6); return "🎲 " + (1 + Math.floor(Math.random() * Math.max(2, n))) + " (d" + Math.max(2, n) + ")"; }
+  if ((m = l.match(/(?:pick|choose|random)\s+(?:a\s+)?number\s+between\s+(-?\d+)\s+and\s+(-?\d+)/))) { const a = +m[1], b = +m[2]; return String(Math.min(a, b) + Math.floor(Math.random() * (Math.abs(b - a) + 1))); }
+  if (/what('?s| is) the time|what time is it|current time/.test(l)) return "It's " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
+  if (/what('?s| is) (the )?(date|day)|today'?s date|what day is it/.test(l)) return "Today is " + new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ".";
+  if ((m = t.match(/^(?:my name is|i am called|call me|i'm called)\s+([A-Za-z]+)/i))) { S.name = cap(m[1].toLowerCase()); return "Nice to meet you, " + S.name + "!"; }
+  if (/what('?s| is) my name|do you know my name|who am i/.test(l)) return S.name ? "You're " + S.name + "." : "I don't know yet. Tell me with \"my name is ...\".";
+  if (/how are you|how's it going|how do you do/.test(l)) return pick(["I'm doing great: all 120,000 words are present and accounted for. How about you?", "Wonderful! I just alphabetized my feelings. You?"]);
+  if (/(your name|who are you|what are you)/.test(l)) return "I'm Oliver GPT, a chatbot that lives inside OUS-OS. I'm small and run right in your browser, but I know 120,000 English words and I speak Pig Latin.";
+  if (/(who (made|built|created) you|are you (real|chatgpt|gpt|an? ai|a robot|human))/.test(l)) return "I'm a chatbot made for OUS-OS. I'm not a huge language model like ChatGPT: I'm a word-focused bot that runs fully offline, so I'm best at word games, Pig Latin, jokes, quick math and friendly chat.";
+  if (/^(help|what can you do|commands|\?)$/.test(l)) return HELP;
+  if (/^(thanks|thank you|thx|ty|cool|nice|great|awesome)\b/.test(l)) return pick(["You're welcome!", "Anytime!", "Glad to help!"]);
+  if (/^(bye|goodbye|see ya|cya|good night)\b/.test(l)) return "Goodbye" + (S.name ? ", " + S.name : "") + "!";
+  if (/i love you|you('re| are) (the best|great|awesome|smart)/.test(l)) return "Aw, thank you! I'm just a pile of words, but I'm a happy pile.";
+  if (/pig\s*latin/.test(l)) return "Pig Latin moves the first consonants of a word to the end and adds \"ay\" (pig → igpay). Words that start with a vowel get \"way\" (egg → eggway). Try \"translate good morning to Pig Latin\"!";
+  // nothing matched: look at the words you used
+  const ws = (l.match(/[a-z']+/g) || []).filter(w => w.length > 1);
+  const odd = ws.filter(w => !known(w) && !known(w.replace(/'s$/, "")) && !/'/.test(w));
+  if (odd.length) { const n = near(odd[0]); return "Hmm, \"" + odd[0] + "\" isn't one of my 120,000 words." + (n.length ? " Did you mean " + list(n.slice(0, 3)) + "?" : "") + " Say \"help\" to see what I can do."; }
+  const key = ws.filter(w => RANK.get(w) > 400).sort((a, b) => RANK.get(b) - RANK.get(a))[0];
+  if (key) return pick(["Interesting. \"" + key + "\" is a great word: " + key.length + " letters, and it rhymes with " + (rhymes(key)[0] || "nothing I know") + ". Tell me more!", "Tell me more about " + key + ". (Or try \"help\" to see my word games.)", "I'm best with words, games and jokes, but I'm curious: what do you like about " + key + "?"]);
+  return pick(["Tell me more!", "I'm listening. Say \"help\" for ideas.", "Want a joke, a word puzzle, or some Pig Latin?"]);
+}
+
+/* ---------- chat window ---------- */
+const log = document.getElementById("log"), inp = document.getElementById("in"), pigBtn = document.getElementById("pig");
+function add(who, text, keep = true) {
+  const d = document.createElement("div"); d.className = "m " + who; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight;
+  if (keep) { S.log.push([who, text]); save(); } return d;
+}
+function syncPig() { pigBtn.classList.toggle("on", S.pig); }
+const DATA = /^(Anagrams of|Words |Hangman!|Your word:|Yes, |Yes!|I don't have|I couldn't find|Nothing |You already|You got|Out of lives|Okay, the word|The longest|\d+ \(d|.* = -?[\d.e+]+$|.* has \d+ letters|[a-z_ ]+\s{3}\(lives:|[A-Z ]( - [A-Z])+$)/;
+async function send(text) {
+  text = text.trim(); if (!text) return; add("u", text);
+  const wasPig = looksPig(text) && !/pig\s*latin/i.test(text); let q = text;
+  const dots = add("o", "", false); dots.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+  noPig = false; let ans;
+  try { if (wasPig) q = fromPig(text); ans = think(q); } catch { ans = "Oops, I tripped over my own words. Try that again?"; }
+  if (DATA.test(ans)) noPig = true; // lists, boards and math stay in English so they stay correct
+  if ((S.pig || wasPig) && !noPig) ans = toPig(ans);
+  if (wasPig && !noPig) ans = "(I read that as: " + q + ")\n" + ans;
+  await new Promise(r => setTimeout(r, 250 + Math.min(700, ans.length * 5)));
+  dots.remove(); add("o", ans); syncPig();
+}
+document.getElementById("f").onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ""; send(v); };
+pigBtn.onclick = () => { S.pig = !S.pig; save(); syncPig(); add("o", S.pig ? "Igpay Atinlay odemay ison-ay!" : "Back to English!"); };
+document.getElementById("clr").onclick = () => { S.log = []; hang = null; save(); log.innerHTML = ""; start(); };
+const chips = ["Tell me a joke", "Speak Pig Latin", "Anagrams of listen", "Rhymes with cat", "Play hangman", "Translate good morning to Pig Latin", "Random word", "Help"];
+const cb = document.getElementById("chips"); chips.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.onclick = () => send(c); cb.append(b); });
+function start() { add("o", "Hi, I'm Oliver GPT! I know " + WORDS.length.toLocaleString() + " English words and I speak Pig Latin fluently. Try the buttons below, or say \"help\".", true); }
+S.log.forEach(([w, t]) => add(w, t, false)); if (!S.log.length) start(); syncPig(); inp.focus();
+</script>
+</body>
+</html>

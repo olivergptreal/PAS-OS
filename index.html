@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 3:49 AM"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 4:00 AM"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -166,7 +166,7 @@ const LS = {
 };
 const DEFAULTS = {
   name: "Owner", theme: "dark", accent: "#7fae2f", wall: "olive", wallFile: null, tb: "bottom", pwHash: null,
-  pins: ["files", "notes", "ai", "code", "archive", "terminal"], desk: ["ai", "code", "archive", "notes"], web: []
+  pins: ["files", "notes", "oliver", "ai", "code", "archive", "terminal"], desk: ["oliver", "ai", "code", "archive", "notes"], web: []
 };
 const cfg = Object.assign({}, DEFAULTS, LS.get("cfg", {}));
 const saveCfg = () => LS.set("cfg", cfg);
@@ -365,6 +365,7 @@ const APPS = [
   { id: "mines", name: "Minesweeper", icon: "💣", color: "#5c6b62", kind: "mod", url: "apps/minesweeper.js", w: 520, h: 600 },
   { id: "solitaire", name: "Solitaire", icon: "🃏", color: "#2f7a4a", kind: "mod", url: "apps/solitaire.js", w: 860, h: 620 },
   { id: "g2048", name: "2048", icon: "🔢", color: "#e0893a", kind: "mod", url: "apps/game2048.js", w: 480, h: 600 },
+  { id: "oliver", name: "Oliver GPT", icon: "🫒", color: "#6b8f23", kind: "html", url: "apps/oliver-gpt.html", w: 760, h: 640 },
   { id: "ai", name: "OUS AI", icon: "🤖", color: "#2f9e5f", kind: "html", url: "apps/OUS-AI.html", w: 1000, h: 700 },
   { id: "code", name: "OUS Code Studio", icon: "🧑‍💻", color: "#3b82c4", kind: "html", url: "apps/OUS-Code.html", w: 1100, h: 700 },
   { id: "archive", name: "Olive GPT Archive", icon: "🫒", color: "#7fae2f", kind: "html", url: "apps/olive-archive.html", w: 1100, h: 720 }
@@ -643,6 +644,7 @@ addEventListener("contextmenu", e => { if (!e.target.closest("input,textarea,[co
   msg.textContent = "Getting your desktop ready…";
   applyLook(); applyWall(); renderDesktop(); fs.on(() => { renderDesktop(); if (cfg.wall === "file" && !fs.get(cfg.wallFile)) { cfg.wall = "olive"; saveCfg(); } applyWall(); });
   tick(); setInterval(tick, 5000); netUpdate();
+  if (!LS.get("seedOliver", false)) { LS.set("seedOliver", true); if (!cfg.pins.includes("oliver")) cfg.pins.unshift("oliver"); if (!cfg.desk.includes("oliver")) cfg.desk.unshift("oliver"); saveCfg(); renderDesktop(); buildStart(); } // one-time: put Oliver GPT on the desktop and Start
   if (cfg.pwHash) lockNow();
   await sleep(700); $("#boot").classList.add("hide"); setTimeout(() => $("#boot").remove(), 600);
   if (!LS.get("welcomed", false)) { LS.set("welcomed", true); toast("Welcome to OUS-OS", "Open the Start menu to find your apps."); }

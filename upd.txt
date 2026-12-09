@@ -1,3 +1,6 @@
+12.9.2026 4:00 AM
+- New app: Oliver GPT, a chatbot that knows 120,000 English words and speaks Pig Latin. Ask it for jokes, anagrams, rhymes, spelling help, hangman and quick math, tell it "speak Pig Latin" (or press the pig button), or just type Pig Latin and it answers in Pig Latin. It runs fully in your browser: no account, no key, works offline.
+
 12.9.2026 3:49 AM
 - OUS-OS was rewritten from scratch. It is all new code now: the desktop, windows, taskbar, Start menu, lock screen, file system, Files, Settings, Notes, Calculator, Clock, Gallery and Terminal. No VUS OS code is left in it.
 - The look is the same olive style as before, and your apps (OUS AI, OUS Code Studio, Olive GPT Archive, Paint, Weather, Calendar, Camera, Voice Recorder, Sticky Notes, System Info, Minesweeper, Solitaire, 2048) carry over.
