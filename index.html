@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 4:51 AM"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 4:07 AM"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -350,7 +350,7 @@ const APPS = [
   { id: "files", name: "Files", icon: "📁", color: "#d99a1f", kind: "native", w: 880, h: 540 },
   { id: "settings", name: "Settings", icon: "⚙️", color: "#5c6b62", kind: "native", w: 820, h: 540, single: true },
   { id: "trash", name: "Recycle Bin", icon: "🗑️", color: "#5c6b62", kind: "native", w: 780, h: 480, single: true },
-  { id: "duckduckgo", name: "DuckDuckGo", icon: "🦆", color: "#de5833", kind: "native", w: 1000, h: 680 },
+  { id: "duckduckgo", name: "Browser", icon: "🌐", color: "#4285f4", kind: "native", w: 1080, h: 720 },
   { id: "notes", name: "Notes", icon: "📝", color: "#e0a526", kind: "mod", url: "apps/notes.js", w: 780, h: 540 },
   { id: "calculator", name: "Calculator", icon: "🧮", color: "#3f6e8c", kind: "mod", url: "apps/calculator.js", w: 330, h: 520 },
   { id: "clock", name: "Clock", icon: "🕐", color: "#4a6fa5", kind: "mod", url: "apps/clock.js", w: 460, h: 520 },
@@ -562,69 +562,95 @@ function settingsApp(W, page) {
 }
 function duckduckgoApp(W) {
   W.body.innerHTML = `<style>
-    .ddg{height:100%;display:flex;flex-direction:column;background:var(--el);color:var(--fg);font-family:var(--font)}
-    .ddg-head{padding:22px 20px 18px;background:var(--card);border-bottom:1px solid var(--bd)}
-    .ddg-brand{font-size:24px;font-weight:700;margin-bottom:14px}
-    .ddg-brand span{color:#de5833}
-    .ddg-form{display:flex;gap:8px}
-    .ddg-form input{flex:1;min-width:0;padding:12px 14px;border-radius:9px;border:1px solid var(--bd);background:var(--el);color:var(--fg);outline:none;user-select:text}
-    .ddg-form input:focus{border-color:var(--ac)}
-    .ddg-form button,.ddg-actions button{border:1px solid var(--bd);border-radius:9px;padding:10px 14px;background:var(--hover);color:var(--fg)}
-    .ddg-form button.primary{background:#de5833;border-color:#de5833;color:white}
-    .ddg-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-    .ddg-note{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
-    .ddg-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
-    .ddg-panel{max-width:460px}
-    .ddg-duck{font-size:54px;margin-bottom:12px}
-    .ddg-panel h2{font-size:18px;margin-bottom:8px}
-    .ddg-panel p{font-size:13px;line-height:1.55;color:var(--mute)}
-    .ddg-open{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:9px;background:#de5833;color:white;text-decoration:none;font-weight:600}
+    .web-browser{height:100%;min-height:0;display:flex;flex-direction:column;background:#fff;color:#202124;font-family:Arial,sans-serif;overflow:hidden}
+    .web-browser *{box-sizing:border-box}
+    .browser-tabs{height:39px;flex:none;background:#e8eaed;display:flex;align-items:end;padding:5px 8px 0;gap:6px}
+    .browser-tab{height:31px;min-width:150px;max-width:240px;padding:7px 13px;border-radius:9px 9px 0 0;background:#fff;color:#333;font-size:12px;display:flex;align-items:center;gap:8px}
+    .browser-tab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .browser-toolbar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#fff;border-bottom:1px solid #dadce0;flex:none}
+    .browser-toolbar button{border:0;background:transparent;color:#5f6368;border-radius:50%;width:32px;height:32px;font-size:17px;cursor:pointer}
+    .browser-toolbar button:hover{background:#f1f3f4}
+    .browser-address-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:#f1f3f4;border:1px solid transparent;border-radius:22px;padding:0 13px;height:38px}
+    .browser-address-wrap:focus-within{background:#fff;border-color:#4285f4;box-shadow:0 0 0 1px #4285f4}
+    .browser-lock{font-size:13px;color:#5f6368}
+    .browser-address{border:0;outline:0;background:transparent;color:#202124;width:100%;min-width:0;font-size:14px;user-select:text}
+    .browser-go{border:0;border-radius:18px;background:#1a73e8;color:#fff;padding:9px 16px;font-size:13px;cursor:pointer}
+    .browser-hint{padding:7px 14px;background:#fff8e1;color:#775b14;border-bottom:1px solid #f2df9b;font-size:11px;line-height:1.4;flex:none}
+    .browser-view{position:relative;flex:1;min-height:0;background:#fff}
+    .browser-frame{width:100%;height:100%;border:0;background:white}
+    .browser-start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#f8fbff,#fff);padding:25px}
+    .browser-start-inner{width:min(620px,100%)}
+    .browser-logo{font-size:46px;font-weight:600;letter-spacing:-2px;color:#4285f4;margin-bottom:24px}
+    .browser-search{display:flex;gap:8px;padding:7px;border:1px solid #dadce0;border-radius:28px;box-shadow:0 2px 8px #00000012;background:white}
+    .browser-search input{flex:1;min-width:0;border:0;outline:0;padding:9px 13px;font-size:15px;color:#202124;background:transparent;user-select:text}
+    .browser-search button{border:0;border-radius:22px;padding:0 18px;background:#1a73e8;color:white;cursor:pointer}
+    .browser-shortcuts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .browser-shortcuts button{border:1px solid #dadce0;border-radius:20px;padding:9px 14px;background:#fff;color:#3c4043;cursor:pointer}
+    .browser-status{height:23px;flex:none;padding:4px 11px;font-size:11px;color:#5f6368;background:#f8f9fa;border-top:1px solid #e8eaed}
   </style>
-  <div class="ddg">
-    <div class="ddg-head">
-      <div class="ddg-brand">🦆 <span>DuckDuckGo</span> Search</div>
-      <form class="ddg-form">
-        <input type="search" placeholder="Search the web privately…" aria-label="Search DuckDuckGo" autocomplete="off">
-        <button class="primary" type="submit">Search ↗</button>
-      </form>
-      <div class="ddg-actions">
-        <button type="button" class="home">Home</button>
-        <button type="button" class="external">Open DuckDuckGo ↗</button>
-      </div>
-      <div class="ddg-note">Search opens in a new browser tab. DuckDuckGo blocks some embedded views, so this app deliberately avoids loading it inside PAS-OS.</div>
+  <div class="web-browser">
+    <div class="browser-tabs"><div class="browser-tab"><span>🌐</span><span class="tab-title">New Tab</span></div></div>
+    <div class="browser-toolbar">
+      <button class="back" title="Back" aria-label="Back">‹</button>
+      <button class="forward" title="Forward" aria-label="Forward">›</button>
+      <button class="reload" title="Reload" aria-label="Reload">↻</button>
+      <button class="home" title="Home" aria-label="Home">⌂</button>
+      <form class="browser-address-wrap"><span class="browser-lock">⌕</span><input class="browser-address" type="text" placeholder="Search DuckDuckGo or enter a website address" autocomplete="off" spellcheck="false"><button class="browser-go" type="submit">Go</button></form>
+      <button class="external" title="Open current page in a new tab" aria-label="Open in new tab">↗</button>
     </div>
-    <div class="ddg-main">
-      <div class="ddg-panel">
-        <div class="ddg-duck">🦆</div>
-        <h2>Search the web</h2>
-        <p>Type a search above and press Enter or click Search. Your results will open directly on DuckDuckGo in a new tab.</p>
-        <a class="ddg-open" href="https://duckduckgo.com/" target="_blank" rel="noopener noreferrer">Visit DuckDuckGo</a>
-      </div>
+    <div class="browser-hint">PAS-OS sends searches to DuckDuckGo. If DuckDuckGo blocks the embedded view, use ↗ to open the same search in a regular browser tab.</div>
+    <div class="browser-view">
+      <div class="browser-start"><div class="browser-start-inner"><div class="browser-logo" style="color:#de5833">DuckDuckGo</div><form class="browser-search"><input type="search" placeholder="Search the web" aria-label="Search the web" autocomplete="off"><button type="submit">Search</button></form><div class="browser-shortcuts"><button data-url="https://html.duckduckgo.com/html/">DuckDuckGo Search</button><button data-url="https://www.youtube.com">YouTube</button><button data-url="https://www.wikipedia.org">Wikipedia</button></div></div></div>
+      <iframe class="browser-frame" title="Web page" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
     </div>
+    <div class="browser-status">Ready</div>
   </div>`;
 
-  const root = W.body.querySelector(".ddg");
-  const form = root.querySelector("form");
-  const input = root.querySelector("input");
-  const search = q => {
-    const url = "https://duckduckgo.com/?q=" + encodeURIComponent(q || "");
-    window.open(url, "_blank", "noopener,noreferrer");
-    W.setTitle(q ? "DuckDuckGo — " + q : "DuckDuckGo");
+  const root = W.body.querySelector('.web-browser');
+  const frame = root.querySelector('.browser-frame');
+  const address = root.querySelector('.browser-address');
+  const start = root.querySelector('.browser-start');
+  const status = root.querySelector('.browser-status');
+  const tabTitle = root.querySelector('.tab-title');
+  let history = [], position = -1, currentUrl = '';
+  const normalize = value => {
+    const v = value.trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#].*)?$/i.test(v) || /^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$/i.test(v)) return 'https://' + v;
+    return 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(v);
   };
-
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (!q) { input.focus(); return; }
-    search(q);
-  });
-  root.querySelector(".home").onclick = () => {
-    input.value = "";
-    W.setTitle("DuckDuckGo");
-    input.focus();
+  const showPage = (url, addHistory = true) => {
+    if (!url) return;
+    currentUrl = url;
+    address.value = url;
+    start.style.display = 'none';
+    frame.style.display = 'block';
+    status.textContent = 'Loading ' + url;
+    tabTitle.textContent = (() => { try { return new URL(url).hostname; } catch { return 'Web page'; } })();
+    W.setTitle(tabTitle.textContent + ' — Browser');
+    if (addHistory) { history = history.slice(0, position + 1); history.push(url); position = history.length - 1; }
+    frame.src = url;
+    root.querySelector('.back').disabled = position <= 0;
+    root.querySelector('.forward').disabled = position >= history.length - 1;
   };
-  root.querySelector(".external").onclick = () => window.open("https://duckduckgo.com/", "_blank", "noopener,noreferrer");
-  input.focus();
+  const openExternal = () => { if (currentUrl) window.open(currentUrl, '_blank', 'noopener,noreferrer'); };
+  const goHome = () => {
+    currentUrl = ''; address.value = ''; frame.removeAttribute('src'); frame.style.display = 'none';
+    start.style.display = 'flex'; tabTitle.textContent = 'New Tab'; status.textContent = 'Ready'; W.setTitle('Browser');
+  };
+  root.querySelector('.browser-address-wrap').addEventListener('submit', e => { e.preventDefault(); showPage(normalize(address.value)); });
+  root.querySelector('.browser-search').addEventListener('submit', e => { e.preventDefault(); const q = root.querySelector('.browser-search input').value.trim(); if (q) showPage('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q)); });
+  root.querySelector('.home').onclick = goHome;
+  root.querySelector('.reload').onclick = () => { if (currentUrl) { frame.src = currentUrl; status.textContent = 'Reloading…'; } else goHome(); };
+  root.querySelector('.external').onclick = openExternal;
+  root.querySelector('.back').onclick = () => { if (position > 0) { position--; showPage(history[position], false); } };
+  root.querySelector('.forward').onclick = () => { if (position < history.length - 1) { position++; showPage(history[position], false); } };
+  root.querySelectorAll('[data-url]').forEach(b => b.onclick = () => showPage(b.dataset.url));
+  frame.addEventListener('load', () => { if (currentUrl) status.textContent = 'Page loaded (some sites may restrict embedded browsing).'; });
+  frame.style.display = 'none';
+  address.addEventListener('focus', () => address.select());
+  address.focus();
 }
 const NATIVE = { files: (W, a) => filesApp(W, a), trash: W => filesApp(W, null, true), settings: settingsApp, duckduckgo: duckduckgoApp };
 
