@@ -15,7 +15,7 @@ html = (ROOT / "index.html").read_text(encoding="utf-8")
 base = re.search(r'const OS_REPO\s*=\s*"([^"]+)"', html).group(1)
 
 files = {}
-for pat in ["apps/**/*.js", "apps/*.html", "languages/*", "apps.json", "upd.txt"]:
+for pat in ["apps/*.js", "apps/*.html", "upd.txt"]:
     for p in sorted(ROOT.glob(pat)):
         if p.is_file():
             files[p.relative_to(ROOT).as_posix()] = p.read_text(encoding="utf-8")

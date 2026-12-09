@@ -1,40 +1,10 @@
 # OUS-OS
-Web OS version of OUS Hub, This OS combines OUS Hub apps & OS-only apps like terminal
 
-why use OUS-OS? 
-- better for those who like personalization
-- everything is easily visible instead of going though tabs
-- many apps launch within the OS, which is easier to manage instead of multiple real tabs on your computer
-- you can multitask multiple tabs, which could be nice if you like reading chat while playing a game
-- cuz its cool and is password protected (optional)
-- cuz why not?
+A desktop operating system that runs in your browser. Open `index.html` (or the single-file `OUS-OS.html`).
 
-## New Features
-(Requested by a user.)
+- Desktop, windows, taskbar, Start menu, lock screen (Alt+L), Recycle Bin
+- Files saved in your browser (IndexedDB), drag and drop, upload
+- Apps: Files, Notes, Terminal, Calculator, Clock, Calendar, Weather, Gallery, Paint, Camera, Voice Recorder, Sticky Notes, System Info, Minesweeper, Solitaire, 2048, OUS AI, OUS Code Studio, Olive GPT Archive
+- Add any website as an app in Settings > Web apps
 
-- **Custom app icons**: change the icon of any built-in or installed app (Settings > Apps > App icons)
-- **Custom cursor**: see "Cursor options" below
-- **Always on Top (Bubble windows)**: pin a small "bubble" app over another app so you can use both at once
-
-### How Always on Top works
-- Each window gets an Always on Top button (pin) in its title bar
-- Turning it on puts the window on top of everything else
-- If several windows are pinned, the one pinned **last** is on top (pin A then B = B above A)
-- Turning it off and on again moves that window back to the top
-- Uses a simple counter that goes up every time a window is pinned, so it works no matter how many times you toggle
-
-### Cursor options
-A new Cursor menu in Settings. Choose one:
-- **Default**: the normal cursor. This is the default for new users
-- **Circle** (custom): change the radius and fill color, the outline thickness and color, and turn the fill or the outline off
-- **Crosshair** (custom): turn each line (up, down, left, right) on or off, and change thickness, length and color
-- **Premade cursors**: a few popular styles (dot, arrow, pointer, and so on), drawn as SVG
-- **Your own image**
-
-Premade cursors and your own image also have a color or size setting.
-
-The browser can't draw a circle or crosshair as the real cursor, so OUS-OS draws its own cursor on top. Default uses the real one. Inside an app's own page the normal cursor shows, and window edges and text boxes keep theirs.
-
-**Cursor speed (not built yet):** the browser can't change how fast the real cursor moves. It would need OUS-OS to take over the mouse completely, which has side effects (for example apps inside windows would not receive the mouse), so it is left for later.
-
-All cursor settings are saved with the other settings, so they are included in Export, Import and backups.
+Build the single file: `python3 tools/build_single.py` (writes `OUS-OS.html`).
