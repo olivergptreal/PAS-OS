@@ -1,3 +1,6 @@
+12.9.2026 4:51 AM
+- Oliver GPT Smart mode is much stronger: it now finds the strongest AI model your Puter account offers (Claude, GPT, Gemini and others) and uses it by default, with a model picker in the header. Answers can be long and detailed, appear live as they are written, and show code blocks and bold text properly. It remembers more of the conversation, and Pig Latin mode leaves code untouched.
+
 12.9.2026 4:07 AM
 - Oliver GPT has a new ✨ Smart mode: sign in once with a free Puter account (no key) and it answers any random phrase or question with a real AI, in plain English or in Pig Latin. Without it, Oliver now reacts to feelings ("I am sad"), likes and dislikes, and yes/no questions, instead of the old "let's talk more about ..." reply.
 

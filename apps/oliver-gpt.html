@@ -22,6 +22,7 @@
   .m.u { background:var(--ac); color:#0e1410; align-self:flex-end; border-bottom-right-radius:4px; }
   .dots span { display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:var(--mute); animation:b 1s infinite; } .dots span:nth-child(2){animation-delay:.15s} .dots span:nth-child(3){animation-delay:.3s}
   @keyframes b { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-4px);opacity:1} }
+  .m code { background:rgba(0,0,0,.35); padding:1px 5px; border-radius:4px; font:12.5px Consolas,monospace; } .m pre { background:#0a0f0b; border:1px solid var(--bd); border-radius:8px; padding:10px; margin:6px 0; overflow-x:auto; white-space:pre; } .m pre code { background:none; padding:0; } .m.u code { background:rgba(0,0,0,.18); }
   .chips { display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 8px; }
   .chips button { border:1px solid var(--bd); background:transparent; border-radius:14px; padding:4px 11px; font-size:12px; color:var(--mute); }
   .chips button:hover { border-color:var(--ac); color:var(--fg); }
@@ -37,6 +38,7 @@
     <div class="av">🫒</div>
     <div><h1>Oliver GPT</h1><small id="sub"></small></div>
     <div class="sp"></div>
+    <select class="tg" id="model" title="Which AI answers in Smart mode" style="display:none;max-width:150px"></select>
     <button class="tg" id="smart" title="Let a free AI answer anything my built-in tricks can't">✨ Smart</button>
     <button class="tg" id="pig" title="Oliver answers in Pig Latin">🐷 Pig Latin</button>
     <button class="tg" id="clr">Clear</button>
@@ -225,36 +227,71 @@ function fallback(raw) {
 let puterP = null; const ctx = [];
 function loadPuter() { if (window.puter) return Promise.resolve(window.puter); return puterP ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://js.puter.com/v2/"; sc.onload = () => ok(window.puter); sc.onerror = () => { puterP = null; no(new Error("offline")); }; document.head.append(sc); }); }
 const smartReady = () => !!(window.puter && puter.auth && puter.auth.isSignedIn());
-async function smart(q) {
+let models = [], bestId = null;
+const BAD = /image|embed|tts|audio|moderation|search|realtime|dall|sora|transcri|whisper|speech|video|vision-preview|rerank/i;
+const TIERS = [/claude.*opus/i, /claude.*sonnet/i, /gpt-5(?!.*(nano|mini|chat))/i, /gemini.*pro/i, /\bo[134]\b|\bo[134]-/i, /grok/i, /deepseek/i, /gpt-4/i, /claude/i, /gemini/i];
+const nums = id => (id.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n < 100);
+function cmpVer(a, b) { const x = nums(a), y = nums(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); } return 0; }
+function rankModels(ids) { // strongest first: tier first, then newest version
+  const tier = id => { const i = TIERS.findIndex(r => r.test(id)); return i < 0 ? 99 : i; };
+  return ids.filter(id => !BAD.test(id)).sort((a, b) => tier(a) - tier(b) || cmpVer(a, b));
+}
+async function loadModels() {
+  try { const r = await puter.ai.listModels(); const ids = (Array.isArray(r) ? r : (r?.models || [])).map(x => typeof x === "string" ? x : (x.id || x.name)).filter(Boolean); models = rankModels([...new Set(ids)]); bestId = models[0] || null; } catch { models = []; }
+  const sel = document.getElementById("model"); if (!sel) return;
+  sel.innerHTML = '<option value="">Auto (strongest)</option>' + models.slice(0, 60).map(id => `<option value="${id}">${id}</option>`).join(""); sel.value = S.model && models.includes(S.model) ? S.model : "";
+  sel.style.display = models.length ? "" : "none";
+}
+const modelId = () => (S.model && models.includes(S.model) ? S.model : bestId) || "gpt-5.4-nano";
+const SYS = "You are Oliver GPT, a friendly, witty assistant that lives inside OUS-OS, a browser desktop. Be as helpful, accurate and thorough as a top AI assistant: think carefully before answering, work through hard problems step by step, write correct code in fenced code blocks when asked, and keep simple answers short. Keep Oliver's warm, funny, kid-friendly personality and play along with silly messages. Be honest: say when you're unsure and never invent facts. You know about 120,000 English words and speak fluent Pig Latin; always answer in normal English because the app turns your answer into Pig Latin when the user wants that. Use plain text with light formatting (short lists, **bold**, code blocks); no big headings.";
+async function smart(q, onText) {
   if (S.smart === false || !smartReady()) return null;
-  const sys = "You are Oliver GPT, a friendly, witty chatbot that lives inside OUS-OS, a browser desktop. You know about 120,000 English words and speak fluent Pig Latin (the app turns your answers into Pig Latin when the user wants that, so always answer in normal English). Keep replies short and fun: one to four sentences, no headings. Be kid-friendly and honest, and say so if you don't know something. If the user says something silly or random, play along and make it funny." + (S.name ? " The user's name is " + S.name + "." : "");
-  const msgs = [{ role: "system", content: sys }, ...ctx.slice(-12), { role: "user", content: q }];
+  const msgs = [{ role: "system", content: SYS + (S.name ? " The user's name is " + S.name + "." : "") }, ...ctx.slice(-30), { role: "user", content: q }];
+  const part = x => x?.text ?? x?.message?.content ?? "";
   try {
-    const r = await Promise.race([puter.ai.chat(msgs, { model: "gpt-5.4-nano", temperature: 0.8 }), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 30000))]);
-    let t = r?.message?.content ?? r?.text ?? (typeof r === "string" ? r : ""); if (Array.isArray(t)) t = t.map(x => x.text || "").join("");
-    return String(t).trim() || null;
+    const r = await puter.ai.chat(msgs, { model: modelId(), temperature: 0.7, stream: !!onText }); let out = "";
+    if (r && typeof r[Symbol.asyncIterator] === "function") { for await (const c of r) { let t = part(c); if (Array.isArray(t)) t = t.map(z => z.text || "").join(""); if (t) { out += t; onText && onText(out); } } }
+    else { let t = part(r) || (typeof r === "string" ? r : ""); if (Array.isArray(t)) t = t.map(z => z.text || "").join(""); out = t; }
+    return out.trim() || null;
   } catch { return null; }
 }
+// light formatting for Smart answers: code blocks, `code`, **bold**, ## headings
+function md(t) {
+  const e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), blocks = [];
+  t = t.replace(/```[a-z0-9+#-]*\n?([\s\S]*?)(```|$)/gi, (_, c) => { blocks.push(c.replace(/\n$/, "")); return "\u0000" + (blocks.length - 1) + "\u0000"; });
+  t = e(t).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>");
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => "<pre><code>" + e(blocks[i]) + "</code></pre>");
+}
+const pigText = t => t.split(/(```[\s\S]*?(?:```|$))/).map((x, i) => i % 2 ? x : toPig(x)).join(""); // Pig Latin everywhere except code blocks
 
 /* ---------- chat window ---------- */
+let modelsTried = false;
 const smartBtn = document.getElementById("smart"), log = document.getElementById("log"), inp = document.getElementById("in"), pigBtn = document.getElementById("pig");
-function add(who, text, keep = true) {
-  const d = document.createElement("div"); d.className = "m " + who; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight;
-  if (keep) { S.log.push([who, text]); save(); } return d;
+function add(who, text, keep = true, rich = false) {
+  const d = document.createElement("div"); d.className = "m " + who; if (rich) d.innerHTML = md(text); else d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight;
+  if (keep) { S.log.push([who, text, rich ? 1 : 0]); save(); } return d;
 }
-function syncPig() { pigBtn.classList.toggle("on", S.pig); smartBtn.classList.toggle("on", S.smart !== false && smartReady()); smartBtn.textContent = S.smart === false ? "✨ Smart: off" : smartReady() ? "✨ Smart: on" : "✨ Smart: sign in"; }
+function syncPig() { if (smartReady() && !models.length && !modelsTried) { modelsTried = true; loadModels(); } pigBtn.classList.toggle("on", S.pig); smartBtn.classList.toggle("on", S.smart !== false && smartReady()); smartBtn.textContent = S.smart === false ? "✨ Smart: off" : smartReady() ? "✨ Smart: on" : "✨ Smart: sign in"; }
 const DATA = /^(Anagrams of|Words |Hangman!|Your word:|Yes, |Yes!|I don't have|I couldn't find|Nothing |You already|You got|Out of lives|Okay, the word|The longest|\d+ \(d|.* = -?[\d.e+]+$|.* has \d+ letters|[a-z_ ]+\s{3}\(lives:|[A-Z ]( - [A-Z])+$)/;
 async function send(text) {
   text = text.trim(); if (!text) return; add("u", text);
-  const wasPig = looksPig(text) && !/pig\s*latin/i.test(text); let q = text;
-  const dots = add("o", "", false); dots.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
-  noPig = false; let ans, viaSmart = false;
-  try { if (wasPig) q = fromPig(text); ans = think(q); if (ans === null) { ans = await smart(q); if (ans === null) ans = fallback(q); else { noPig = false; viaSmart = true; } } ctx.push({ role: "user", content: q }, { role: "assistant", content: ans }); } catch { ans = "Oops, I tripped over my own words. Try that again?"; }
+  const wasPig = looksPig(text) && !/pig\s*latin/i.test(text), pigOut = () => S.pig || wasPig; let q = text;
+  const bub = add("o", "", false); bub.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+  noPig = false; let ans, viaSmart = false, live = false;
+  try {
+    if (wasPig) q = fromPig(text); ans = think(q);
+    if (ans === null) {
+      const stream = !pigOut() ? (t => { live = true; bub.innerHTML = md(t); log.scrollTop = log.scrollHeight; }) : null; // stream live unless the answer must be turned into Pig Latin first
+      ans = await smart(q, stream); if (ans === null) ans = fallback(q); else viaSmart = true;
+    }
+    ctx.push({ role: "user", content: q }, { role: "assistant", content: ans });
+  } catch { ans = "Oops, I tripped over my own words. Try that again?"; }
   if (!viaSmart && DATA.test(ans)) noPig = true; // lists, boards and math stay in English so they stay correct
-  if ((S.pig || wasPig) && !noPig) ans = toPig(ans);
-  if (wasPig && !noPig) ans = "(I read that as: " + q + ")\n" + ans;
-  await new Promise(r => setTimeout(r, 250 + Math.min(700, ans.length * 5)));
-  dots.remove(); add("o", ans); syncPig();
+  let shown = ans; if (pigOut() && !noPig) shown = pigText(ans);
+  if (wasPig && !noPig) shown = "(I read that as: " + q + ")\n" + shown;
+  if (viaSmart && live && shown === ans) { bub.innerHTML = md(shown); S.log.push(["o", shown, 1]); save(); } // already streamed into the bubble
+  else { if (!viaSmart) await new Promise(r => setTimeout(r, 250 + Math.min(700, shown.length * 5))); bub.remove(); add("o", shown, true, viaSmart); }
+  syncPig(); log.scrollTop = log.scrollHeight;
 }
 document.getElementById("f").onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ""; send(v); };
 smartBtn.onclick = async () => { // a click is needed to open the sign-in window
@@ -263,13 +300,14 @@ smartBtn.onclick = async () => { // a click is needed to open the sign-in window
   try { await loadPuter(); if (!smartReady()) await puter.auth.signIn(); } catch { add("o", "I couldn't reach the sign-in service. Check your connection (or allow pop-ups) and try again."); }
   syncPig(); if (smartReady()) add("o", "Smart mode is on! Now I can chat about almost anything.");
 };
+document.getElementById("model").onchange = e => { S.model = e.target.value || null; save(); add("o", S.model ? "Smart mode will use " + S.model + "." : "Smart mode will use the strongest model it can find (" + modelId() + ")."); };
 pigBtn.onclick = () => { S.pig = !S.pig; save(); syncPig(); add("o", S.pig ? "Igpay Atinlay odemay ison-ay!" : "Back to English!"); };
 document.getElementById("clr").onclick = () => { S.log = []; hang = null; save(); log.innerHTML = ""; start(); };
 const chips = ["Tell me a joke", "Speak Pig Latin", "Anagrams of listen", "Rhymes with cat", "Play hangman", "Translate good morning to Pig Latin", "Random word", "Help"];
 const cb = document.getElementById("chips"); chips.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.onclick = () => send(c); cb.append(b); });
 function start() { add("o", "Hi, I'm Oliver GPT! I know " + WORDS.length.toLocaleString() + " English words and I speak Pig Latin fluently. Try the buttons below, or say \"help\".", true); }
 loadPuter().then(syncPig).catch(() => {}); // get the Smart-mode library ready in the background
-S.log.forEach(([w, t]) => add(w, t, false)); if (!S.log.length) start(); syncPig(); inp.focus();
+S.log.forEach(([w, t, r]) => add(w, t, false, !!r)); if (!S.log.length) start(); syncPig(); inp.focus();
 </script>
 </body>
 </html>
