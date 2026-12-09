@@ -1,3 +1,6 @@
+12.9.2026 3:52 AM
+- Olive GPT Archive window now tells you to use Open in new tab if the page inside it shows as blocked.
+
 12.9.2026 3:46 AM
 - New default wallpaper: a deep olive-green gradient (dark theme) and a soft leaf-green one (light theme). Wallpapers you picked yourself stay.
 - OUS-OS has its own look now. The layout is the same (desktop icons, taskbar, Start menu, windows), but it has a new olive-green color scheme, rounded windows with softer title bars, a rounder Start menu and search box, a new leaf-shaped OUS logo for the boot screen and Start button, and a new glowing lock screen clock.
