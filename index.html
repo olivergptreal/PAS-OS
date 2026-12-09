@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 4:07 AM"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 7:17 AM"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -350,7 +350,8 @@ const APPS = [
   { id: "files", name: "Files", icon: "📁", color: "#d99a1f", kind: "native", w: 880, h: 540 },
   { id: "settings", name: "Settings", icon: "⚙️", color: "#5c6b62", kind: "native", w: 820, h: 540, single: true },
   { id: "trash", name: "Recycle Bin", icon: "🗑️", color: "#5c6b62", kind: "native", w: 780, h: 480, single: true },
-  { id: "duckduckgo", name: "DuckDuckGo", { id: "github", name: "GitHub", icon: "🐙", color: "#24292f", kind: "mod", url: "apps/github.js", w: 1100, h: 700 },icon: "🦆", color: "#de5833", kind: "native", w: 1000, h: 680 },
+  { id: "duckduckgo", name: "DuckDuckGo", icon: "🦆", color: "#de5833", kind: "native", w: 1000, h: 680 },
+  { id: "github", name: "GitHub", icon: "🐙", color: "#24292f", kind: "mod", url: "apps/github.js", w: 1100, h: 700 },
   { id: "notes", name: "Notes", icon: "📝", color: "#e0a526", kind: "mod", url: "apps/notes.js", w: 780, h: 540 },
   { id: "calculator", name: "Calculator", icon: "🧮", color: "#3f6e8c", kind: "mod", url: "apps/calculator.js", w: 330, h: 520 },
   { id: "clock", name: "Clock", icon: "🕐", color: "#4a6fa5", kind: "mod", url: "apps/clock.js", w: 460, h: 520 },

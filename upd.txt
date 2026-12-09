@@ -1,3 +1,6 @@
+12.9.2026 7:17 AM
+- Fixed a broken line in the app list that stopped OUS-OS from starting, and added the GitHub app properly.
+
 12.9.2026 4:51 AM
 - Oliver GPT Smart mode is much stronger: it now finds the strongest AI model your Puter account offers (Claude, GPT, Gemini and others) and uses it by default, with a model picker in the header. Answers can be long and detailed, appear live as they are written, and show code blocks and bold text properly. It remembers more of the conversation, and Pig Latin mode leaves code untouched.
 
