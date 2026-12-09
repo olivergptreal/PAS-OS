@@ -350,6 +350,7 @@ const APPS = [
   { id: "files", name: "Files", icon: "📁", color: "#d99a1f", kind: "native", w: 880, h: 540 },
   { id: "settings", name: "Settings", icon: "⚙️", color: "#5c6b62", kind: "native", w: 820, h: 540, single: true },
   { id: "trash", name: "Recycle Bin", icon: "🗑️", color: "#5c6b62", kind: "native", w: 780, h: 480, single: true },
+  { id: "duckduckgo", name: "DuckDuckGo", icon: "🦆", color: "#de5833", kind: "native", w: 1000, h: 680 },
   { id: "notes", name: "Notes", icon: "📝", color: "#e0a526", kind: "mod", url: "apps/notes.js", w: 780, h: 540 },
   { id: "calculator", name: "Calculator", icon: "🧮", color: "#3f6e8c", kind: "mod", url: "apps/calculator.js", w: 330, h: 520 },
   { id: "clock", name: "Clock", icon: "🕐", color: "#4a6fa5", kind: "mod", url: "apps/clock.js", w: 460, h: 520 },
@@ -559,7 +560,47 @@ function settingsApp(W, page) {
   }
   W.arg = p => { if (pages[p]) { cur = p; show(); } }; show();
 }
-const NATIVE = { files: (W, a) => filesApp(W, a), trash: W => filesApp(W, null, true), settings: settingsApp };
+function duckduckgoApp(W) {
+  W.body.innerHTML = `<style>
+    .ddg{height:100%;display:flex;flex-direction:column;background:var(--el);color:var(--fg);font-family:var(--font)}
+    .ddg-head{padding:18px 20px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
+    .ddg-brand{font-size:22px;font-weight:700;margin-bottom:12px}
+    .ddg-brand span{color:#de5833}
+    .ddg-form{display:flex;gap:8px}
+    .ddg-form input{flex:1;min-width:0;padding:11px 14px;border-radius:9px;border:1px solid var(--bd);background:var(--el);color:var(--fg);outline:none;user-select:text}
+    .ddg-form input:focus{border-color:var(--ac)}
+    .ddg-form button,.ddg-actions button{border:1px solid var(--bd);border-radius:9px;padding:9px 13px;background:var(--hover);color:var(--fg)}
+    .ddg-form button.primary{background:#de5833;border-color:#de5833;color:white}
+    .ddg-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .ddg-note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.45}
+    .ddg-frame{flex:1;min-height:0;background:white}
+    .ddg-frame iframe{width:100%;height:100%;border:0;background:white}
+  </style>
+  <div class="ddg">
+    <div class="ddg-head">
+      <div class="ddg-brand">🦆 <span>DuckDuckGo</span> Search</div>
+      <form class="ddg-form"><input type="search" placeholder="Search the web privately…" aria-label="Search DuckDuckGo"><button class="primary" type="submit">Search</button></form>
+      <div class="ddg-actions"><button type="button" class="home">Home</button><button type="button" class="external">Open results in new tab ↗</button></div>
+      <div class="ddg-note">Search powered by DuckDuckGo. Some websites prevent being displayed inside another app; if the results area is blank, use “Open results in new tab”. This is a search app, not an anonymous proxy.</div>
+    </div>
+    <div class="ddg-frame"><iframe title="DuckDuckGo search results" referrerpolicy="no-referrer"></iframe></div>
+  </div>`;
+  const root = W.body.querySelector(".ddg");
+  const form = root.querySelector("form"), input = root.querySelector("input");
+  const frame = root.querySelector("iframe");
+  let current = "https://duckduckgo.com/";
+  const navigate = q => {
+    current = q ? "https://duckduckgo.com/?q=" + encodeURIComponent(q) : "https://duckduckgo.com/";
+    frame.src = current;
+    W.setTitle(q ? "DuckDuckGo — " + q : "DuckDuckGo");
+  };
+  form.addEventListener("submit", e => { e.preventDefault(); navigate(input.value.trim()); });
+  root.querySelector(".home").onclick = () => { input.value = ""; navigate(""); };
+  root.querySelector(".external").onclick = () => window.open(current, "_blank", "noopener,noreferrer");
+  navigate("");
+  input.focus();
+}
+const NATIVE = { files: (W, a) => filesApp(W, a), trash: W => filesApp(W, null, true), settings: settingsApp, duckduckgo: duckduckgoApp };
 
 /* ---------- look: theme, accent, wallpaper, taskbar position ---------- */
 function applyLook() {
@@ -641,6 +682,10 @@ addEventListener("contextmenu", e => { if (!e.target.closest("input,textarea,[co
 (async function boot() {
   const msg = $("#bootMsg");
   try { await fs.init(); } catch {}
+  let ddgAdded = false;
+  if (!cfg.pins.includes("duckduckgo")) { cfg.pins.unshift("duckduckgo"); ddgAdded = true; }
+  if (!cfg.desk.includes("duckduckgo")) { cfg.desk.unshift("duckduckgo"); ddgAdded = true; }
+  if (ddgAdded) saveCfg();
   msg.textContent = "Getting your desktop ready…";
   applyLook(); applyWall(); renderDesktop(); fs.on(() => { renderDesktop(); if (cfg.wall === "file" && !fs.get(cfg.wallFile)) { cfg.wall = "olive"; saveCfg(); } applyWall(); });
   tick(); setInterval(tick, 5000); netUpdate();
