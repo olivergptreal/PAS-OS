@@ -181,6 +181,23 @@ function think(raw) {
   if (/^(bye|goodbye|see ya|cya|good night)\b/.test(l)) return "Goodbye" + (S.name ? ", " + S.name : "") + "!";
   if (/i love you|you('re| are) (the best|great|awesome|smart)/.test(l)) return "Aw, thank you! I'm just a pile of words, but I'm a happy pile.";
   if (/pig\s*latin/.test(l)) return "Pig Latin moves the first consonants of a word to the end and adds \"ay\" (pig → igpay). Words that start with a vowel get \"way\" (egg → eggway). Try \"translate good morning to Pig Latin\"!";
+  // silly talk: potty words, meme slang, animal sounds, keyboard smashing and nonsense
+  const silly = (l.match(/\b(poop(?:y|ies|s)?|fart(?:s|y|ed|ing)?|butts?|bum|bums|booger(?:s)?|toots?|burps?|burped|stinky|smelly|pee|peepee|pooper|underpants|undies|diaper|snot|barf|gross|wiener|weenie|toilet|potty|tushie|booty|farty|poopoo|doodoo|caca|dingleberry|nincompoop|dork|dweeb|goober|noodle|banana|taco|pickle|bubblegum)\b/g) || []);
+  if (silly.length) {
+    const w = [...new Set(silly)].slice(0, 4), phrase = w.join(" ");
+    return pick([
+      "😂 \"" + phrase + "\"?! That might be the funniest thing in all " + WORDS.length.toLocaleString() + " of my words.",
+      "Hahaha! " + cap(phrase) + "! I'm not allowed to laugh this hard, but I'm doing it anyway.",
+      "Ooh, I know " + w.length + (w.length === 1 ? " word" : " words") + " from that: " + phrase + ". In Pig Latin that's \"" + toPig(phrase) + "\". Say it out loud!",
+      "🤣 " + cap(phrase) + "! Okay okay, my turn: " + pick(JOKES),
+      "You can't just say \"" + phrase + "\" and expect me to stay serious. Too late, I'm giggling. Want a joke, or should we try \"" + toPig(phrase) + "\"?"
+    ]);
+  }
+  const slang = { skibidi: "Skibidi! I don't totally know what it means, but I respect the energy.", rizz: "Rizz detected. My rizz is 120,000 words deep.", sigma: "Sigma mode activated. 😎", "six seven": "6 7! 🙌", "67": "6 7! 🙌", bruh: "Bruh. 😐 Bruh!", lol: "😂", lmao: "😂😂", lmfao: "🤣", uwu: "uwu 🥺", owo: "owo 👀", oof: "Big oof.", sus: "That's pretty sus. 🤨", "no cap": "No cap? No cap. 🧢", "fr fr": "Fr fr.", ong: "On god. 🙏", idk: "That's okay, nobody knows everything. I only know 120,000 words.", ok: "Okay! 👍", okay: "Okay! 👍", hmm: "Hmm... 🤔 What are you thinking about?", meow: "Meow! 🐱", woof: "Woof woof! 🐶", moo: "Mooooo! 🐮", oink: "Oink oink! 🐷 (That's Igpay Atinlay for hello.)", quack: "Quack! 🦆", baa: "Baaaa! 🐑", "beep boop": "Beep boop! 🤖 I am definitely a robot.", boop: "Boop! 👉", yay: "Yay!! 🎉", yeet: "YEET! 🚀", bonk: "Bonk! 🔨", whee: "Wheeeee! 🎢", blah: "Blah blah blah to you too!", "blah blah blah": "Blah blah blah to you too!", haha: "Hahaha! 😄", hehe: "Hehe! 😏", ha: "Ha! 😄", wow: "Wow indeed!", whoa: "Whoa!", yikes: "Yikes! 😬", bye: "Bye!", nah: "Nah? Okay, fair.", yep: "Yep!", nope: "Nope!", yes: "Yes!", no: "No?" };
+  if (slang[l]) return slang[l];
+  const mash = l.replace(/[^a-z]/g, "");
+  if (mash.length >= 5 && !/\s/.test(l) && (/(asdf|qwer|zxcv|hjkl|sdfg|dfgh|jkl;|uiop)/.test(mash) || !/[aeiouy]/.test(mash) || /^(.{1,3})\1{2,}$/.test(mash) || (!known(mash) && mash.length >= 7 && (mash.match(/[aeiouy]/g) || []).length / mash.length < 0.2))) return pick(["That looks like keyboard smashing! My best translation: \"" + toPig(mash.slice(0, 8)) + "\". 😄", "Ooh, a fancy keyboard solo! 🎹 I'm going to say it means \"hello\".", "I don't have that word, but I do respect the typing. Try again, or say \"help\"."]);
+  if (/^(.)\1{3,}$/.test(l.replace(/\s/g, "")) || /^(?:(\w+)\s+)\1(?:\s+\1)+$/.test(l)) return pick(["I see what you did there. 👀 Say it again, I dare you.", "Repeating yourself is a great way to make a word sound weird. Try saying it ten times fast!"]);
   // nothing matched: look at the words you used
   const ws = (l.match(/[a-z']+/g) || []).filter(w => w.length > 1);
   const odd = ws.filter(w => !known(w) && !known(w.replace(/'s$/, "")) && !/'/.test(w));

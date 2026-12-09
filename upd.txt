@@ -1,3 +1,6 @@
+12.9.2026 4:05 AM
+- Oliver GPT now gets silly talk: potty words like "poopy fart butt", meme words (skibidi, rizz, bruh, uwu...), animal sounds, keyboard smashing and repeated words all get a funny answer instead of "I don't know that word".
+
 12.9.2026 4:00 AM
 - New app: Oliver GPT, a chatbot that knows 120,000 English words and speaks Pig Latin. Ask it for jokes, anagrams, rhymes, spelling help, hangman and quick math, tell it "speak Pig Latin" (or press the pig button), or just type Pig Latin and it answers in Pig Latin. It runs fully in your browser: no account, no key, works offline.
 
