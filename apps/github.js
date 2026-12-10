@@ -7,7 +7,7 @@ export default {
     root.innerHTML = `
       <div style="padding:15px;height:100%;overflow:auto;color:var(--fg);background:var(--el)">
         <h2>🐙 GitHub</h2>
-        <p>Browse GitHub repositories inside PAS-OS.</p>
+        <p>Browse GitHub repositories inside OUS-OS.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input id="gh-owner" value="olivergptreal" placeholder="Owner">
           <input id="gh-repo" value="PAS-OS" placeholder="Repository">
