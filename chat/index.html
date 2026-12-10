@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OUS Chat</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  OUS Chat: the OUS Hub chat room.
+  This page lives in the OUS OS repo but is NOT part of OUS OS (it is not in the APPS list).
+  Messages travel over the open Nostr relay network (same approach as OliveCord and the archive),
+  so this stays a plain GitHub Pages file with no server of our own.
+  Everyone gets a username like user1231, made from their own key, which is saved in their browser.
+-->
+<style>
+:root{--bg:#050507;--ink:#f3f3f7;--mute:#8d8d9a;--line:#2e2e38;--vio:#8b6cf0;--sky:#5aa9f0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px);background-size:22px 22px}
+.wave{position:absolute;left:-20%;right:-20%;bottom:-30%;height:85%;filter:blur(40px);opacity:.9;
+ background:radial-gradient(60% 55% at 15% 40%,#5aa9f0 0,transparent 60%),radial-gradient(55% 60% at 40% 55%,#8b6cf0 0,transparent 65%),radial-gradient(60% 55% at 85% 35%,#7b5ce8 0,transparent 60%),radial-gradient(70% 50% at 50% 100%,#2a1f6b 0,transparent 70%);
+ clip-path:polygon(0 18%,12% 22%,28% 40%,45% 62%,55% 66%,68% 52%,84% 30%,100% 8%,100% 100%,0 100%)}
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 16px}
+.logo{font:400 clamp(48px,8vw,80px)/1 'Great Vibes',cursive;margin:4px 0 14px;text-shadow:0 0 16px rgba(255,255,255,.5),0 0 40px rgba(255,255,255,.2);transform:rotate(-3deg)}
+.box{width:min(760px,100%);flex:1;display:flex;flex-direction:column;background:rgba(10,10,16,.92);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);overflow:hidden}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #22222b}
+.hd b{font-size:17px}
+.hd .me{flex:1;font-size:13px;color:var(--mute);text-align:right}
+.hd .me strong{color:#c4b5ff}
+.live{width:9px;height:9px;border-radius:50%;background:#555;flex:none}
+.live.ok{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:80%;display:flex;flex-direction:column;gap:2px}
+.m .h{font-size:12px;color:var(--mute)}
+.m .h b{color:#9fc6f5;font-weight:600;margin-right:6px}
+.m .x{background:#1b1b24;border-radius:14px 14px 14px 4px;padding:8px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.m.mine{align-self:flex-end;align-items:flex-end}
+.m.mine .x{background:var(--vio);color:#fff;border-radius:14px 14px 4px 14px}
+.m.mine .h b{color:#c4b5ff}
+.m.pend .x{opacity:.6}
+.st{margin:auto;text-align:center;color:var(--mute);font-size:14px;padding:20px}
+.cf{display:flex;gap:8px;padding:12px;border-top:1px solid #22222b}
+.cf input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#0d0d13;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;outline:none}
+.cf input:focus{border-color:var(--vio)}
+.cf button{height:48px;padding:0 20px;border-radius:12px;background:var(--vio);color:#fff;font-weight:600}
+.cf button:disabled,.cf input:disabled{opacity:.5;cursor:default}
+.note{font-size:12px;color:rgba(255,255,255,.45);margin-top:10px;text-align:center}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#fff;color:#111;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.wrap{padding:10px 8px}.m{max-width:90%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"><div class="dots"></div><div class="wave"></div></div>
+<div class="wrap">
+  <div class="logo">ous chat</div>
+  <section class="box">
+    <div class="hd"><span class="live" id="live"></span><b>OUS Chat</b><span class="me" id="me">Connecting…</span></div>
+    <div class="msgs" id="msgs"><div class="st">Connecting to the chat room…</div></div>
+    <form class="cf" id="cf"><input id="ci" maxlength="500" placeholder="Message the room" autocomplete="off" disabled aria-label="Message"><button id="cb" disabled>Send</button></form>
+  </section>
+  <div class="note">Messages are public and disappear after 20 days.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { SimplePool, generateSecretKey, getPublicKey, finalizeEvent } from 'https://cdn.jsdelivr.net/npm/nostr-tools@2.7.2/+esm';
+
+// ---- settings
+const RELAYS = ['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://nostr.mom','wss://relay.nostr.net'];
+const ROOM = 'f619d910696980549c8b1956b6b7f7a6cdd30257c94857fcadd310bd36d30d3b'; // fixed id for the OUS Hub room
+const TAG = 'oushubchat';
+const MSG_TTL = 20 * 86400;   // messages disappear after 20 days
+const KEY_STORE = 'ous-chat-key';
+
+const $ = id => document.getElementById(id);
+const now = () => Math.floor(Date.now() / 1000);
+const msgsEl = $('msgs'), ci = $('ci'), cb = $('cb');
+
+// ---- your key (made once, saved in this browser)
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const unhex = s => new Uint8Array(s.match(/../g).map(h => parseInt(h, 16)));
+let sk;
+try { const saved = localStorage.getItem(KEY_STORE); if (saved && /^[0-9a-f]{64}$/.test(saved)) sk = unhex(saved); } catch {}
+if (!sk) { sk = generateSecretKey(); try { localStorage.setItem(KEY_STORE, hex(sk)); } catch {} }
+const pk = getPublicKey(sk);
+
+// Username comes from the key, so everyone sees the same name for the same person.
+const nameOf = key => 'user' + (parseInt(key.slice(0, 8), 16) % 9000 + 1000);
+const me = $('me'); me.textContent = 'You are '; const strong = document.createElement('strong'); strong.textContent = nameOf(pk); me.appendChild(strong);
+
+// ---- messages
+const pool = new SimplePool();
+const msgs = new Map();      // id -> {id, pk, t, x}
+const pending = new Set();
+
+function fmt(t) {
+  const d = new Date(t * 1000), n = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === n.toDateString() ? time : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + time;
+}
+let drawQueued = false;
+function draw() {
+  if (drawQueued) return; drawQueued = true;
+  requestAnimationFrame(() => {
+    drawQueued = false;
+    const list = [...msgs.values()].sort((a, b) => a.t - b.t).slice(-200);
+    if (!list.length) { msgsEl.innerHTML = '<div class="st">No messages yet. Say hi!</div>'; return; }
+    const atBottom = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80;
+    msgsEl.textContent = '';
+    for (const m of list) {
+      const w = document.createElement('div'); w.className = 'm' + (m.pk === pk ? ' mine' : '') + (pending.has(m.id) ? ' pend' : '');
+      const h = document.createElement('div'); h.className = 'h';
+      const b = document.createElement('b'); b.textContent = nameOf(m.pk); h.append(b, fmt(m.t));
+      const x = document.createElement('div'); x.className = 'x'; x.textContent = m.x;
+      w.append(h, x); msgsEl.appendChild(w);
+    }
+    if (atBottom || list[list.length - 1].pk === pk) msgsEl.scrollTop = msgsEl.scrollHeight;
+  });
+}
+function ingest(e) {
+  if (e.kind !== 42 || msgs.has(e.id) || typeof e.content !== 'string') return;
+  if (!e.tags.some(t => t[0] === 'e' && t[1] === ROOM)) return;
+  const exp = e.tags.find(t => t[0] === 'expiration');
+  if (exp && Number(exp[1]) < now()) return;
+  msgs.set(e.id, { id: e.id, pk: e.pubkey, t: e.created_at, x: e.content.slice(0, 500) });
+  draw();
+}
+
+pool.subscribeMany(RELAYS, [{ kinds: [42], '#e': [ROOM], since: now() - MSG_TTL, limit: 300 }], {
+  onevent: ingest,
+  oneose: () => { $('live').classList.add('ok'); if (!msgs.size) draw(); ci.disabled = false; cb.disabled = false; }
+});
+// If the relays are slow, let people type anyway after a few seconds.
+setTimeout(() => { if (ci.disabled) { ci.disabled = false; cb.disabled = false; if (!msgs.size) draw(); } }, 5000);
+
+// ---- sending (spam guard: 5 messages per 10 seconds, then a 60 second wait)
+let sends = [], coolUntil = 0, tt;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2200); }
+$('cf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = ci.value.trim().slice(0, 500); if (!text) return;
+  const t = now();
+  if (coolUntil > t) { toast(`Slow down! Try again in ${coolUntil - t}s.`); return; }
+  sends = sends.filter(x => x > t - 10);
+  if (sends.length >= 5) { coolUntil = t + 60; toast('Slow down! Try again in 60s.'); return; }
+  sends.push(t);
+  ci.value = '';
+  const ev = finalizeEvent({ kind: 42, created_at: t, content: text, tags: [['e', ROOM, RELAYS[0], 'root'], ['t', TAG], ['expiration', String(t + MSG_TTL)]] }, sk);
+  pending.add(ev.id); ingest(ev);
+  let ok = false;
+  try { await Promise.any(pool.publish(RELAYS, ev)); ok = true; } catch {}
+  pending.delete(ev.id);
+  if (!ok) { msgs.delete(ev.id); toast('Message did not send. Check your connection.'); }
+  draw();
+});
+</script>
+</body>
+</html>
