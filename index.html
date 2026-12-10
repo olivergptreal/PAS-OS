@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 OUS Search update"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 Boogle Search update"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -595,8 +595,8 @@ function duckduckgoApp(W) {
     </style>
     <div class="ous-search">
       <div class="ous-home">
-        <div class="ous-logo"><span>P</span><span>A</span><span>S</span><span> </span><span>S</span><span>earch</span></div>
-        <form class="ous-form"><input type="search" placeholder="Search the web..." autocomplete="off" aria-label="Search the web"><button type="submit">Search</button></form>
+        <div class="ous-logo"><span>B</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
+        <form class="ous-form"><input type="search" placeholder="Search the web with Boogle..." autocomplete="off" aria-label="Search Boogle"><button type="submit">Search</button></form>
         <div class="ous-buttons"><button type="button" class="lucky">I'm Feeling Lucky</button><button type="button" class="home">Home</button></div>
       </div>
       <div class="ous-results" aria-live="polite"></div>
@@ -626,7 +626,7 @@ function duckduckgoApp(W) {
     head.className = "ous-results-head";
     const logo = document.createElement("div");
     logo.className = "ous-logo";
-    logo.innerHTML = '<span>P</span><span>A</span><span>S</span><span> </span><span>S</span><span>earch</span>';
+    logo.innerHTML = '<span>B</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>';
     const smallForm = document.createElement("form");
     smallForm.className = "ous-form";
     const searchInput = document.createElement("input");
@@ -682,7 +682,7 @@ function duckduckgoApp(W) {
     if (!query) return;
     home.style.display = "none";
     results.style.display = "block";
-    W.setTitle("OUS Search — " + query);
+    W.setTitle("Boogle Search — " + query);
     showMessage("Searching the web...");
 
     try {
@@ -705,7 +705,7 @@ function duckduckgoApp(W) {
     results.style.display = "none";
     home.style.display = "flex";
     input.value = "";
-    W.setTitle("OUS Search");
+    W.setTitle("Boogle Search");
   };
   root.querySelector(".lucky").onclick = function() { search(input.value); };
   input.focus();
