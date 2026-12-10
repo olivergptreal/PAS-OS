@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="brosSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58b4ff"/><stop offset="1" stop-color="#d8f0ff"/></linearGradient></defs>
+
+<rect width="640" height="360" fill="url(#brosSky)"/>
+<circle cx="530" cy="70" r="30" fill="#fff2a0"/>
+<g fill="#fff" opacity=".85"><ellipse cx="120" cy="70" rx="48" ry="14"/><ellipse cx="150" cy="62" rx="30" ry="14"/><ellipse cx="380" cy="100" rx="40" ry="12"/></g>
+<ellipse cx="110" cy="360" rx="230" ry="80" fill="#6cbf5a"/><ellipse cx="540" cy="370" rx="260" ry="90" fill="#6cbf5a"/>
+<rect x="140" y="262" width="360" height="110" rx="6" fill="#8a5a2b"/><rect x="130" y="250" width="380" height="18" rx="6" fill="#4caf3a"/>
+<rect x="170" y="180" width="94" height="10" rx="4" fill="#b98b4e"/><rect x="376" y="180" width="94" height="10" rx="4" fill="#b98b4e"/><rect x="273" y="118" width="94" height="10" rx="4" fill="#b98b4e"/>
+<g transform="translate(250 250)">
+ <line x1="-7" y1="-30" x2="-10" y2="-2" stroke="#1e4fa8" stroke-width="10" stroke-linecap="round"/><line x1="7" y1="-30" x2="12" y2="-2" stroke="#1e4fa8" stroke-width="10" stroke-linecap="round"/>
+ <rect x="-17" y="-64" width="34" height="38" rx="9" fill="#3a8cff"/><circle cy="-76" r="13" fill="#f2c8a4"/><circle cx="4" cy="-78" r="2.5" fill="#111"/>
+ <line x1="14" y1="-54" x2="40" y2="-58" stroke="#3a8cff" stroke-width="7" stroke-linecap="round"/><circle cx="44" cy="-58" r="7" fill="#f2c8a4"/>
+</g>
+<g transform="translate(400 232) rotate(-18)">
+ <line x1="-7" y1="-30" x2="-14" y2="-4" stroke="#a8243a" stroke-width="10" stroke-linecap="round"/><line x1="7" y1="-30" x2="8" y2="-2" stroke="#a8243a" stroke-width="10" stroke-linecap="round"/>
+ <rect x="-17" y="-64" width="34" height="38" rx="9" fill="#ff4a5e"/><circle cy="-76" r="13" fill="#e8b48c"/><circle cx="-4" cy="-78" r="2.5" fill="#111"/>
+</g>
+<g fill="#fff3c0"><circle cx="300" cy="190" r="5"/><circle cx="318" cy="176" r="4"/><circle cx="296" cy="168" r="3"/><circle cx="324" cy="198" r="3"/></g>
+<path d="M290 176 l14 -10 l-2 12 l16 -2 l-12 10 l10 10 l-16 -2 l-4 14 l-6 -14 l-14 4 l8 -12z" fill="#ffd23f" stroke="#e8412a" stroke-width="3"/>
+<g font-family="monospace" font-weight="700"><rect x="20" y="300" width="96" height="44" fill="#000" stroke="#3a8cff" stroke-width="4"/><text x="32" y="335" font-size="28" fill="#fff">32%</text>
+<rect x="524" y="300" width="96" height="44" fill="#000" stroke="#ff4a5e" stroke-width="4"/><text x="534" y="335" font-size="28" fill="#ff9a8a">118%</text></g>
+</svg>

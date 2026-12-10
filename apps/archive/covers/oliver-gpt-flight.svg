@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7fd6"/><stop offset="1" stop-color="#a6d0f5"/></linearGradient></defs>
+
+<rect width="640" height="360" fill="url(#sky4)"/>
+<circle cx="110" cy="80" r="40" fill="#fff5d6" opacity=".9"/>
+<g fill="#fff"><ellipse cx="90" cy="300" rx="160" ry="50"/><ellipse cx="300" cy="320" rx="200" ry="50"/><ellipse cx="560" cy="290" rx="150" ry="56"/><ellipse cx="460" cy="230" rx="60" ry="16" opacity=".8"/><ellipse cx="200" cy="190" rx="70" ry="14" opacity=".7"/></g>
+<g transform="translate(360 150) rotate(-10)">
+ <path d="M-170 6 Q-120 -10 120 -8 Q170 -6 180 8 Q170 22 120 22 L-150 20 Q-176 18 -170 6Z" fill="#f4f6fa" stroke="#93a1b5" stroke-width="2"/>
+ <path d="M-20 4 L-90 96 L-56 96 L40 8Z" fill="#dfe5ee" stroke="#93a1b5" stroke-width="2"/>
+ <path d="M-20 4 L-60 -60 L-36 -60 L30 2Z" fill="#cfd7e3" stroke="#93a1b5" stroke-width="2"/>
+ <path d="M-150 6 L-180 -50 L-156 -50 L-120 4Z" fill="#6b8e23"/>
+ <path d="M-160 8 L-196 30 L-176 32 L-136 14Z" fill="#dfe5ee" stroke="#93a1b5" stroke-width="2"/>
+ <rect x="-40" y="40" width="34" height="16" rx="8" fill="#9aa6b6"/>
+ <path d="M140 -2 Q160 0 168 8 L140 8Z" fill="#26344a"/>
+ <g fill="#26344a"><rect x="-110" y="-1" width="8" height="7" rx="2"/><rect x="-94" y="-1" width="8" height="7" rx="2"/><rect x="-78" y="-1" width="8" height="7" rx="2"/><rect x="-62" y="-1" width="8" height="7" rx="2"/><rect x="-46" y="-1" width="8" height="7" rx="2"/><rect x="-30" y="-1" width="8" height="7" rx="2"/><rect x="-14" y="-1" width="8" height="7" rx="2"/><rect x="2" y="-1" width="8" height="7" rx="2"/><rect x="18" y="-1" width="8" height="7" rx="2"/><rect x="34" y="-1" width="8" height="7" rx="2"/><rect x="50" y="-1" width="8" height="7" rx="2"/><rect x="66" y="-1" width="8" height="7" rx="2"/><rect x="82" y="-1" width="8" height="7" rx="2"/><rect x="98" y="-1" width="8" height="7" rx="2"/><rect x="114" y="-1" width="8" height="7" rx="2"/></g>
+ <path d="M-120 12 H130" stroke="#6b8e23" stroke-width="3"/>
+</g>
+</svg>

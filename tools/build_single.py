@@ -15,7 +15,7 @@ html = (ROOT / "index.html").read_text(encoding="utf-8")
 base = re.search(r'const OS_REPO\s*=\s*"([^"]+)"', html).group(1)
 
 files = {}
-for pat in ["apps/*.js", "apps/*.html", "upd.txt"]:
+for pat in ["apps/*.js", "apps/*.html", "apps/archive/*", "apps/archive/covers/*", "apps/archive/games/*", "upd.txt"]:
     for p in sorted(ROOT.glob(pat)):
         if p.is_file():
             files[p.relative_to(ROOT).as_posix()] = p.read_text(encoding="utf-8")
@@ -33,4 +33,4 @@ shim = ("<script>/* OUS-OS single file: built-in files are packed below and serv
 m = re.search(r"<head[^>]*>", html, re.I)
 out = html[:m.end()] + "\n" + shim + html[m.end():]
 (ROOT / "OUS-OS.html").write_text(out, encoding="utf-8")
-print(f"OUS-OS.html: {len(out)/1e6:.2f} MB, {len(files)} files packed: {', '.join(files)}")
+print(f"OUS-OS.html: {len(out)/1e6:.2f} MB, {len(files)} files packed")

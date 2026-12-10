@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3f0"/><stop offset="1" stop-color="#bfe6fb"/></linearGradient></defs>
+
+<rect width="640" height="360" fill="url(#sky3)"/>
+<g fill="#fff" opacity=".9"><ellipse cx="120" cy="70" rx="56" ry="18"/><ellipse cx="150" cy="58" rx="34" ry="18"/><ellipse cx="560" cy="150" rx="50" ry="14"/></g>
+<path d="M0 230 L90 150 L170 210 L260 120 L360 220 L460 140 L560 200 L640 160 V360 H0Z" fill="#8aa9c8"/>
+<path d="M260 120 L290 148 L272 146 L260 160 L246 140Z M460 140 L486 162 L470 160 L460 170 L448 158Z" fill="#fff"/>
+<path d="M0 270 Q160 230 320 262 T640 250 V360 H0Z" fill="#5cb85c"/>
+<path d="M0 300 Q200 280 360 310 T640 300 V360 H0Z" fill="#3f9a48"/>
+<path d="M300 360 Q340 320 420 330 T640 320 V340 Q520 345 430 350 T330 360Z" fill="#4aa3df"/>
+<path d="M110 300 Q220 160 380 140" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/>
+<circle cx="400" cy="120" r="9" fill="#ffc83d" stroke="#d99a12" stroke-width="3"/><circle cx="440" cy="104" r="9" fill="#ffc83d" stroke="#d99a12" stroke-width="3"/><circle cx="480" cy="92" r="9" fill="#ffc83d" stroke="#d99a12" stroke-width="3"/><circle cx="520" cy="86" r="9" fill="#ffc83d" stroke="#d99a12" stroke-width="3"/>
+<g transform="translate(560 78) rotate(-35)">
+ <path d="M-14 50 L-30 86 L30 86 L14 50" fill="none"/>
+ <ellipse cx="0" cy="62" rx="10" ry="22" fill="#ffb21f"/><ellipse cx="0" cy="58" rx="5" ry="12" fill="#fff6c2"/>
+ <path d="M-16 40 L-30 58 L-16 52Z M16 40 L30 58 L16 52Z" fill="#e4572e"/>
+ <path d="M-16 44 V-6 Q0 -46 16 -6 V44Z" fill="#f4f6fa" stroke="#1f2a44" stroke-width="4"/>
+ <circle cx="0" cy="6" r="8" fill="#4aa3df" stroke="#1f2a44" stroke-width="4"/>
+ <path d="M-16 -6 Q0 -46 16 -6Z" fill="#e4572e"/>
+</g>
+<g transform="translate(110 300)"><rect x="-30" y="-6" width="60" height="16" rx="4" fill="#7a4a2a"/><rect x="-6" y="-46" width="12" height="44" rx="4" fill="#9c6438" transform="rotate(-30)"/></g>
+</svg>

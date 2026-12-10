@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs></defs>
+
+<rect width="640" height="360" fill="#1f2a1c"/>
+<rect x="150" y="20" width="340" height="340" rx="18" fill="#2b3827" stroke="#425138" stroke-width="3"/>
+<circle cx="190" cy="60" r="20" fill="#ffb627"/><text x="190" y="68" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="22" fill="#2a1d00">O</text>
+<rect x="222" y="48" width="120" height="12" rx="6" fill="#eef0e2"/><rect x="222" y="66" width="60" height="8" rx="4" fill="#7bd66b"/>
+<line x1="150" y1="98" x2="490" y2="98" stroke="#425138" stroke-width="3"/>
+<rect x="172" y="118" width="210" height="44" rx="16" fill="#1f2a1c" stroke="#425138" stroke-width="2"/><rect x="188" y="134" width="150" height="10" rx="5" fill="#a9b49a"/>
+<rect x="300" y="178" width="168" height="40" rx="16" fill="#e7ead6"/><rect x="316" y="193" width="120" height="10" rx="5" fill="#425138"/>
+<rect x="172" y="234" width="240" height="44" rx="16" fill="#1f2a1c" stroke="#425138" stroke-width="2"/><rect x="188" y="250" width="180" height="10" rx="5" fill="#a9b49a"/>
+<rect x="172" y="296" width="70" height="38" rx="16" fill="#1f2a1c" stroke="#425138" stroke-width="2"/>
+<g fill="#ffb627"><circle cx="192" cy="315" r="5"/><circle cx="207" cy="315" r="5" opacity=".7"/><circle cx="222" cy="315" r="5" opacity=".4"/></g>
+</svg>

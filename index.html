@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 7:20 AM"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 7:21 PM"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -371,7 +371,7 @@ const APPS = [
   { id: "oliver", name: "Oliver GPT", icon: "🫒", color: "#6b8f23", kind: "html", url: "apps/oliver-gpt.html", w: 760, h: 640 },
   { id: "ai", name: "OUS AI", icon: "🤖", color: "#2f9e5f", kind: "html", url: "apps/OUS-AI.html", w: 1000, h: 700 },
   { id: "code", name: "OUS Code Studio", icon: "🧑‍💻", color: "#3b82c4", kind: "html", url: "apps/OUS-Code.html", w: 1100, h: 700 },
-  { id: "archive", name: "Olive GPT Archive", icon: "🫒", color: "#7fae2f", kind: "html", url: "apps/olive-archive.html", w: 1100, h: 720 }
+  { id: "archive", name: "Olive GPT Archive", icon: "🫒", color: "#7fae2f", kind: "mod", url: "apps/archive.js", w: 1100, h: 720, single: true }
 ];
 const allApps = () => [...APPS, ...cfg.web.map(w => ({ id: w.id, name: w.name, icon: "🌐", color: "#4a6fa5", kind: "web", url: w.url, w: 1000, h: 680 }))];
 const appById = id => allApps().find(a => a.id === id);
@@ -388,7 +388,7 @@ function makeOS(app, W) { // what every module app receives as its second argume
   return {
     storage: { get: (k, d) => LS.get(key(k), d), set: (k, v) => LS.set(key(k), v) },
     setTitle: t => W.setTitle(t), notify: toast, guard: fn => W.guards.push(fn), onClose: fn => W.closers.push(fn),
-    fs, theme: () => cfg.theme, openApp: (id, arg) => launch(id, arg),
+    fs, text: getText, theme: () => cfg.theme, openApp: (id, arg) => launch(id, arg),
     sys: {
       user: () => cfg.name, version: () => OS_VERSION, windows: () => wins.size,
       files: () => fs.all().map(n => ({ id: n.id, name: n.name, size: n.size, parent: n.parent, type: n.type })),
