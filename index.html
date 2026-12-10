@@ -563,6 +563,280 @@ function settingsApp(W, page) {
   W.arg = p => { if (pages[p]) { cur = p; show(); } }; show();
 }
 function duckduckgoApp(W) {
+  
+function duckduckgoApp(W) {
+  const WORKER_URL = "https://divine-bird-1d66.danflanders95.workers.dev";
+
+  W.body.innerHTML = `
+    <style>
+      .pas-search {
+        height:100%;
+        overflow:auto;
+        background:#fff;
+        color:#202124;
+        font-family:Arial,sans-serif;
+      }
+      .pas-home {
+        min-height:100%;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        padding:30px 18px;
+      }
+      .pas-logo {
+        font-size:clamp(48px,9vw,76px);
+        font-weight:600;
+        letter-spacing:-4px;
+        margin-bottom:28px;
+      }
+      .pas-logo span:nth-child(1),
+      .pas-logo span:nth-child(4) {color:#4285f4}
+      .pas-logo span:nth-child(2),
+      .pas-logo span:nth-child(6) {color:#ea4335}
+      .pas-logo span:nth-child(3) {color:#fbbc05}
+      .pas-logo span:nth-child(5) {color:#34a853}
+
+      .pas-form {
+        width:min(580px,100%);
+        display:flex;
+        align-items:center;
+        border:1px solid #dfe1e5;
+        border-radius:30px;
+        padding:5px 9px 5px 17px;
+        box-shadow:0 1px 6px rgba(32,33,36,.15);
+        gap:8px;
+      }
+      .pas-form:hover,
+      .pas-form:focus-within {
+        box-shadow:0 2px 9px rgba(32,33,36,.22);
+      }
+      .pas-form input {
+        flex:1;
+        min-width:0;
+        border:0;
+        outline:0;
+        padding:11px 3px;
+        font-size:16px;
+        background:transparent;
+        color:#202124;
+        user-select:text;
+      }
+      .pas-form button {
+        border:0;
+        border-radius:22px;
+        background:#4285f4;
+        color:white;
+        padding:11px 18px;
+        cursor:pointer;
+        font-weight:600;
+      }
+      .pas-form button:hover {background:#3367d6}
+
+      .pas-buttons {
+        display:flex;
+        gap:10px;
+        margin-top:25px;
+      }
+      .pas-buttons button {
+        border:1px solid #f8f9fa;
+        background:#f8f9fa;
+        color:#3c4043;
+        padding:10px 16px;
+        border-radius:5px;
+        cursor:pointer;
+      }
+      .pas-buttons button:hover {
+        border-color:#dadce0;
+      }
+      .pas-results {
+        display:none;
+        max-width:760px;
+        width:100%;
+        margin:30px auto;
+        padding:0 24px 30px;
+      }
+      .pas-status {
+        color:#70757a;
+        font-size:13px;
+        padding-bottom:17px;
+      }
+      .pas-result {
+        margin-bottom:27px;
+        max-width:650px;
+      }
+      .pas-result a {
+        display:block;
+        color:#1a0dab;
+        font-size:19px;
+        text-decoration:none;
+        margin:5px 0;
+      }
+      .pas-result a:hover {text-decoration:underline}
+      .pas-url {
+        color:#202124;
+        font-size:13px;
+      }
+      .pas-snippet {
+        color:#4d5156;
+        font-size:14px;
+        line-height:1.55;
+        margin-top:5px;
+      }
+      .pas-message {
+        color:#70757a;
+        font-size:14px;
+        padding:15px 0;
+      }
+      .pas-top {
+        padding:15px 22px;
+        border-bottom:1px solid #eee;
+      }
+      .pas-top .pas-logo {
+        font-size:25px;
+        letter-spacing:-1px;
+        margin:0;
+      }
+      @media(max-width:550px) {
+        .pas-form button {padding:10px}
+        .pas-results {padding:0 15px}
+      }
+    </style>
+
+    <div class="pas-search">
+      <div class="pas-home">
+        <div class="pas-logo">
+          <span>P</span><span>A</span><span>S</span>
+          <span> </span><span>S</span><span>earch</span>
+        </div>
+
+        <form class="pas-form">
+          <input type="search" placeholder="Search the web..."
+            autocomplete="off" aria-label="Search the web">
+          <button type="submit">Search</button>
+        </form>
+
+        <div class="pas-buttons">
+          <button type="button" class="lucky">I'm Feeling Lucky</button>
+          <button type="button" class="home">Home</button>
+        </div>
+      </div>
+
+      <div class="pas-results" aria-live="polite"></div>
+    </div>
+  `;
+
+  const root = W.body.querySelector(".pas-search");
+  const form = root.querySelector(".pas-form");
+  const input = form.querySelector("input");
+  const results = root.querySelector(".pas-results");
+  const home = root.querySelector(".pas-home");
+
+  function message(text) {
+    results.style.display = "block";
+    results.replaceChildren();
+    const p = document.createElement("div");
+    p.className = "pas-message";
+    p.textContent = text;
+    results.append(p);
+  }
+
+  function displayResults(items, query) {
+    results.style.display = "block";
+    results.replaceChildren();
+
+    const status = document.createElement("div");
+    status.className = "pas-status";
+    status.textContent = `${items.length} results for "${query}"`;
+    results.append(status);
+
+    for (const item of items) {
+      if (!item || !item.url) continue;
+
+      let url;
+      try {
+        url = new URL(item.url);
+        if (!["https:", "http:"].includes(url.protocol)) continue;
+      } catch {
+        continue;
+      }
+
+      const card = document.createElement("article");
+      card.className = "pas-result";
+
+      const domain = document.createElement("div");
+      domain.className = "pas-url";
+      domain.textContent = url.hostname;
+
+      const link = document.createElement("a");
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = item.title || url.hostname;
+
+      const snippet = document.createElement("div");
+      snippet.className = "pas-snippet";
+      snippet.textContent = item.snippet || "";
+
+      card.append(domain, link, snippet);
+      results.append(card);
+    }
+
+    if (!items.length) {
+      message("No readable results found. Try another search.");
+    }
+  }
+
+  async function search(query) {
+    query = query.trim();
+    if (!query) return;
+
+    home.style.display = "none";
+    results.style.display = "block";
+    W.setTitle("PAS Search — " + query);
+    message("Searching the web...");
+
+    try {
+      const endpoint = WORKER_URL.replace(/\/+$/, "") +
+        "/search?q=" + encodeURIComponent(query);
+
+      const response = await fetch(endpoint, {
+        headers: { Accept: "application/json" }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Worker error " + response.status);
+      }
+
+      if (!Array.isArray(data.results)) {
+        throw new Error("Invalid search response.");
+      }
+
+      displayResults(data.results, query);
+    } catch (error) {
+      message("Search failed: " + error.message);
+    }
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    search(input.value);
+  });
+
+  root.querySelector(".home").onclick = () => {
+    results.style.display = "none";
+    home.style.display = "flex";
+    input.value = "";
+    W.setTitle("PAS Search");
+  };
+
+  root.querySelector(".lucky").onclick = () => search(input.value);
+
+  input.focus();
+}
+
   W.body.innerHTML = `<style>
     .ddg{height:100%;display:flex;flex-direction:column;background:var(--el);color:var(--fg);font-family:var(--font);min-height:0}
     .ddg-head{padding:15px 18px 12px;background:var(--card);border-bottom:1px solid var(--bd);flex-shrink:0}
