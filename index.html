@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 OUS internal browser"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 OUS YouTube support"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -636,22 +636,100 @@ function duckduckgoApp(W) {
           <button type="button" class="ous-back" title="Back">←</button>
           <button type="button" class="ous-forward" title="Forward">→</button>
           <button type="button" class="ous-reload" title="Reload">↻</button>
-          <form><input aria-label="Web address" spellcheck="false"><button type="submit">Go</button></form>
+          <button type="button" class="ous-youtube" title="Search and play YouTube videos">▶ YouTube</button>
+          <form><input aria-label="Web address or search" spellcheck="false"><button type="submit">Go</button></form>
         </div>
-        <div class="ous-browsernote">Opened inside OUS-OS. Some websites may block embedded viewing.</div>
-        <iframe class="ous-browserframe" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="ous-browsernote">Opened inside OUS-OS. Some websites may block embedded viewing. Use ▶ YouTube to search and play videos here.</div>
+        <div class="ous-browsercontent" style="flex:1;min-height:0;display:flex;flex-direction:column">
+          <iframe class="ous-browserframe" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="ous-youtube-results" style="display:none;overflow:auto;padding:18px;background:#fff"></div>
+        </div>
       </div>`;
     const frame = BW.body.querySelector(".ous-browserframe");
     const address = BW.body.querySelector("input");
     const back = BW.body.querySelector(".ous-back");
     const forward = BW.body.querySelector(".ous-forward");
+    const ytResults = BW.body.querySelector(".ous-youtube-results");
+    function showVideo(videoId, title) {
+      ytResults.style.display = "none";
+      frame.style.display = "block";
+      frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) + "?autoplay=1&rel=0";
+      address.value = "https://www.youtube.com/watch?v=" + videoId;
+      BW.setTitle((title || "YouTube") + " — OUS Browser");
+    }
+    function getVideoId(url) {
+      if (url.hostname === "youtu.be") return url.pathname.slice(1).split("/")[0];
+      if (url.hostname.endsWith("youtube.com") || url.hostname.endsWith("youtube-nocookie.com")) {
+        if (url.pathname === "/watch") return url.searchParams.get("v");
+        const m = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/);
+        return m ? m[1] : null;
+      }
+      return null;
+    }
+    async function searchYouTube(query) {
+      query = String(query || "").trim();
+      if (!query) return;
+      ytResults.style.display = "block";
+      ytResults.replaceChildren();
+      frame.style.display = "none";
+      const loading = document.createElement("p");
+      loading.textContent = "Searching YouTube videos…";
+      ytResults.append(loading);
+      BW.setTitle("YouTube search — " + query);
+      try {
+        const response = await fetch(WORKER_URL.replace(/\/$/, "") + "/search?q=" + encodeURIComponent("site:youtube.com/watch " + query), { headers: { Accept: "application/json" } });
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.results)) throw new Error(data.error || "Search unavailable");
+        ytResults.replaceChildren();
+        const heading = document.createElement("h2");
+        heading.textContent = "YouTube results for “" + query + "”";
+        ytResults.append(heading);
+        let count = 0;
+        for (const item of data.results) {
+          try {
+            const u = new URL(item.url);
+            const id = getVideoId(u);
+            if (!id) continue;
+            const row = document.createElement("button");
+            row.type = "button";
+            row.style.cssText = "display:block;width:100%;text-align:left;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:9px;background:#fafafa;cursor:pointer;color:#222";
+            const title = item.title || "YouTube video";
+            row.textContent = "▶  " + title + (item.snippet ? "\n" + item.snippet : "");
+            row.onclick = () => showVideo(id, title);
+            ytResults.append(row);
+            count++;
+          } catch {}
+        }
+        if (!count) {
+          const msg = document.createElement("p");
+          msg.textContent = "No YouTube video links were found. Try a different search.";
+          ytResults.append(msg);
+        }
+      } catch (error) {
+        ytResults.replaceChildren();
+        const msg = document.createElement("p");
+        msg.textContent = "YouTube search failed: " + (error.message || "Worker unavailable");
+        ytResults.append(msg);
+      }
+    }
     const go = url => {
       let next;
       try { next = new URL(url); } catch { next = new URL("https://www.google.com/search?q=" + encodeURIComponent(url)); }
       if (next.protocol !== "https:" && next.protocol !== "http:") return;
       address.value = next.href;
       BW.setTitle(next.hostname + " — OUS Browser");
-      frame.src = next.href;
+      ytResults.style.display = "none";
+      const videoId = getVideoId(next);
+      if (videoId) {
+        showVideo(videoId, "YouTube");
+      } else {
+        frame.style.display = "block";
+        frame.src = next.href;
+      }
+    };
+    BW.body.querySelector(".ous-youtube").onclick = () => {
+      const query = prompt("Search YouTube for:");
+      if (query !== null) searchYouTube(query);
     };
     frame.addEventListener("load", () => {
       try { address.value = frame.contentWindow.location.href; } catch {}
