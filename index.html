@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 Boogle Search rename"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 OUS internal browser"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -609,6 +609,62 @@ function duckduckgoApp(W) {
   const results = root.querySelector(".ous-results");
   const home = root.querySelector(".ous-home");
 
+  function openOusBrowser(startUrl) {
+    let target;
+    try {
+      target = new URL(startUrl);
+      if (target.protocol !== "https:" && target.protocol !== "http:") throw new Error("Only web addresses are supported.");
+    } catch (error) {
+      toast("Can't open page", error.message || "Invalid web address.");
+      return;
+    }
+    const BW = openWindow({ app: "ous-browser", title: target.hostname, icon: "🌐", w: 1050, h: 720 });
+    BW.body.innerHTML = `
+      <style>
+        .ous-browser{height:100%;display:flex;flex-direction:column;background:#fff;color:#222;font:13px Arial,sans-serif}
+        .ous-browserbar{display:flex;gap:7px;align-items:center;padding:8px;background:#f1f3f4;border-bottom:1px solid #dadce0}
+        .ous-browserbar button{border:1px solid #dadce0;background:#fff;border-radius:6px;padding:7px 10px;cursor:pointer}
+        .ous-browserbar button:disabled{opacity:.4;cursor:default}
+        .ous-browserbar form{display:flex;flex:1;min-width:0}
+        .ous-browserbar input{flex:1;min-width:0;border:1px solid #dadce0;border-radius:18px;padding:8px 13px;outline:none}
+        .ous-browserbar input:focus{border-color:#4285f4}
+        .ous-browserframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
+        .ous-browsernote{padding:5px 10px;color:#666;background:#fff;border-bottom:1px solid #eee;font-size:11px}
+      </style>
+      <div class="ous-browser">
+        <div class="ous-browserbar">
+          <button type="button" class="ous-back" title="Back">←</button>
+          <button type="button" class="ous-forward" title="Forward">→</button>
+          <button type="button" class="ous-reload" title="Reload">↻</button>
+          <form><input aria-label="Web address" spellcheck="false"><button type="submit">Go</button></form>
+        </div>
+        <div class="ous-browsernote">Opened inside OUS-OS. Some websites may block embedded viewing.</div>
+        <iframe class="ous-browserframe" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>`;
+    const frame = BW.body.querySelector(".ous-browserframe");
+    const address = BW.body.querySelector("input");
+    const back = BW.body.querySelector(".ous-back");
+    const forward = BW.body.querySelector(".ous-forward");
+    const go = url => {
+      let next;
+      try { next = new URL(url); } catch { next = new URL("https://www.google.com/search?q=" + encodeURIComponent(url)); }
+      if (next.protocol !== "https:" && next.protocol !== "http:") return;
+      address.value = next.href;
+      BW.setTitle(next.hostname + " — OUS Browser");
+      frame.src = next.href;
+    };
+    frame.addEventListener("load", () => {
+      try { address.value = frame.contentWindow.location.href; } catch {}
+      back.disabled = false;
+      forward.disabled = false;
+    });
+    back.onclick = () => { try { frame.contentWindow.history.back(); } catch {} };
+    forward.onclick = () => { try { frame.contentWindow.history.forward(); } catch {} };
+    BW.body.querySelector(".ous-reload").onclick = () => { try { frame.contentWindow.location.reload(); } catch { frame.src = address.value; } };
+    BW.body.querySelector("form").addEventListener("submit", e => { e.preventDefault(); go(address.value); });
+    go(target.href);
+  }
+
   function showMessage(text) {
     results.style.display = "block";
     results.replaceChildren();
@@ -664,9 +720,11 @@ function duckduckgoApp(W) {
       domain.textContent = url.hostname;
       const link = document.createElement("a");
       link.href = url.href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
       link.textContent = item.title || url.hostname;
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        openOusBrowser(url.href);
+      });
       const snippet = document.createElement("div");
       snippet.className = "ous-snippet";
       snippet.textContent = item.snippet || "";
