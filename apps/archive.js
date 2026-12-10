@@ -1,6 +1,6 @@
 // Olive GPT Archive, built into OUS-OS. The archive's own files live in apps/archive/ and are
 // opened here in a frame: the library, covers and every game work without the internet.
-// Chat and accounts still need the internet; "Play without an account" skips them.
+// The games need no account; only the chat needs one (and the internet).
 export default {
   async open(root, os) {
     let step = "starting";
@@ -32,24 +32,29 @@ export default {
       .replace("<img src=\"covers/${g.id}.svg\"", "<img src=\"${(window.COVERS || {})[g.id] || ''}\"")
       .replace("$('#player-frame').src = `games/${g.id}.html`;", "__askGame(g.id).then(h => { $('#player-frame').srcdoc = h; });")
       .replace("$('#player-frame').src = 'about:blank';", "$('#player-frame').removeAttribute('srcdoc'); $('#player-frame').src = 'about:blank';");
+    code = code.replace("sk = fromHex(hex); pk = getPublicKey(sk);", "sk = fromHex(hex); pk = getPublicKey(sk); document.body.classList.remove('guest');");
     code += `
-/* OUS-OS: play without an account (library and games only) */
-function __guest() { try { localStorage.setItem('oga:guest', '1'); } catch {} document.body.classList.add('guest'); $('#auth').hidden = true; $('#app').hidden = false; document.title = 'Olive GPT Archive'; renderLibrary(); }
+/* OUS-OS: the games need no account; only the chat does */
+function __guest() { document.body.classList.add('guest'); $('#auth').hidden = true; $('#app').hidden = false; document.title = 'Olive GPT Archive'; renderLibrary(); openFromHash(); }
+function __needLogin() { closePlayer(true); $('#app').hidden = true; $('#auth').hidden = false; setTimeout(() => $('#login-user').focus(), 50); }
 document.getElementById('guest-btn').onclick = __guest;
-document.getElementById('guest-login').onclick = () => { try { localStorage.removeItem('oga:guest'); } catch {} location.reload(); };
-try { if (!getSaved() && localStorage.getItem('oga:guest') === '1') __guest(); } catch {}
+document.getElementById('guest-login').onclick = __needLogin;
+document.addEventListener('click', e => { if (document.body.classList.contains('guest') && e.target.closest('#chat-toggle, #player-chat')) { e.preventDefault(); e.stopImmediatePropagation(); __needLogin(); } }, true);
+if (!getSaved()) __guest();
 `;
+    const extraCss = ".guest #chat,.guest #me-btn{display:none!important}#guest-login{display:none}.guest #guest-login{display:inline-flex}";
     const prelude = "window.COVERS=" + JSON.stringify(covers) + ";\n" +
       "for (const k of ['pushState','replaceState']) { const o = history[k].bind(history); history[k] = (...a) => { try { o(...a); } catch {} }; }\n" + // a frame can't change its address bar
       "window.__askGame = id => new Promise(ok => { const h = e => { if (e.data && e.data.t === 'ous-game' && e.data.id === id) { removeEventListener('message', h); ok(e.data.html); } }; addEventListener('message', h); parent.postMessage({ t: 'ous-get-game', id }, '*'); });";
-    const extraCss = ".guest #chat,.guest #chat-toggle,.guest #me-btn,.guest #player-chat{display:none!important}#guest-login{display:none}.guest #guest-login{display:inline-flex}";
     let doc = html
       .replace(/<link[^>]*fonts\.(googleapis|gstatic)[^>]*>\s*/g, "")
       .replace(/<link rel="icon"[^>]*>\s*/, "")
       .replace(/<script src="themes\.js[^"]*"><\/script>/, () => "<script>" + safe(themes) + "</script>")
       .replace(/<link rel="stylesheet" href="style\.css[^"]*">/, () => "<style>" + css + extraCss + "</style>")
-      .replace(/(<button class="theme-btn")/, '<button class="btn ghost" id="guest-login" type="button">Sign in</button>$1')
-      .replace(/(<p class="auth-foot">)/, '<button class="btn ghost wide" id="guest-btn" type="button" style="margin-top:10px">Play the games without an account (works offline)</button>$1')
+      .replace(/(<button class="theme-btn")/, '<button class="btn ghost" id="guest-login" type="button">Sign in to chat</button>$1')
+      .replace("Enter your username and password to open the archive.", "Log in to use the chat. The games don't need an account.")
+      .replace("You need an account to play and chat.", "You only need an account for the chat. The games are free to play.")
+      .replace(/(<p class="auth-foot">)/, '<button class="btn ghost wide" id="guest-btn" type="button" style="margin-top:10px">Back to the games (no account needed)</button>$1')
       .replace(/<script type="module" src="app\.js[^"]*"><\/script>/, () => "<script>" + safe(prelude) + "</script><script type=\"module\">" + safe(code) + "</script>");
     if (!doc.includes("guest-btn")) doc = doc.replace("</body>", "<button id=guest-btn hidden></button><button id=guest-login hidden></button></body>"); // keeps the script safe if the page layout changes
 
