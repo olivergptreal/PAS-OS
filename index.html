@@ -148,7 +148,7 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 7:26 PM"; // release time; bump on every change
+const OS_VERSION = "12.9.2026 PAS Search update"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -351,7 +351,6 @@ const APPS = [
   { id: "settings", name: "Settings", icon: "⚙️", color: "#5c6b62", kind: "native", w: 820, h: 540, single: true },
   { id: "trash", name: "Recycle Bin", icon: "🗑️", color: "#5c6b62", kind: "native", w: 780, h: 480, single: true },
   { id: "duckduckgo", name: "DuckDuckGo", icon: "🦆", color: "#de5833", kind: "native", w: 1000, h: 680 },
-  { id: "github", name: "GitHub", icon: "🐙", color: "#24292f", kind: "mod", url: "apps/github.js", w: 1100, h: 700 },
   { id: "github", name: "GitHub", icon: "🐙", color: "#24292f", kind: "mod", url: "apps/github.js", w: 1100, h: 700 },
   { id: "notes", name: "Notes", icon: "📝", color: "#e0a526", kind: "mod", url: "apps/notes.js", w: 780, h: 540 },
   { id: "calculator", name: "Calculator", icon: "🧮", color: "#3f6e8c", kind: "mod", url: "apps/calculator.js", w: 330, h: 520 },
@@ -563,165 +562,43 @@ function settingsApp(W, page) {
   W.arg = p => { if (pages[p]) { cur = p; show(); } }; show();
 }
 function duckduckgoApp(W) {
-  
-function duckduckgoApp(W) {
   const WORKER_URL = "https://divine-bird-1d66.danflanders95.workers.dev";
-
   W.body.innerHTML = `
     <style>
-      .pas-search {
-        height:100%;
-        overflow:auto;
-        background:#fff;
-        color:#202124;
-        font-family:Arial,sans-serif;
-      }
-      .pas-home {
-        min-height:100%;
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        justify-content:center;
-        padding:30px 18px;
-      }
-      .pas-logo {
-        font-size:clamp(48px,9vw,76px);
-        font-weight:600;
-        letter-spacing:-4px;
-        margin-bottom:28px;
-      }
-      .pas-logo span:nth-child(1),
-      .pas-logo span:nth-child(4) {color:#4285f4}
-      .pas-logo span:nth-child(2),
-      .pas-logo span:nth-child(6) {color:#ea4335}
-      .pas-logo span:nth-child(3) {color:#fbbc05}
-      .pas-logo span:nth-child(5) {color:#34a853}
-
-      .pas-form {
-        width:min(580px,100%);
-        display:flex;
-        align-items:center;
-        border:1px solid #dfe1e5;
-        border-radius:30px;
-        padding:5px 9px 5px 17px;
-        box-shadow:0 1px 6px rgba(32,33,36,.15);
-        gap:8px;
-      }
-      .pas-form:hover,
-      .pas-form:focus-within {
-        box-shadow:0 2px 9px rgba(32,33,36,.22);
-      }
-      .pas-form input {
-        flex:1;
-        min-width:0;
-        border:0;
-        outline:0;
-        padding:11px 3px;
-        font-size:16px;
-        background:transparent;
-        color:#202124;
-        user-select:text;
-      }
-      .pas-form button {
-        border:0;
-        border-radius:22px;
-        background:#4285f4;
-        color:white;
-        padding:11px 18px;
-        cursor:pointer;
-        font-weight:600;
-      }
-      .pas-form button:hover {background:#3367d6}
-
-      .pas-buttons {
-        display:flex;
-        gap:10px;
-        margin-top:25px;
-      }
-      .pas-buttons button {
-        border:1px solid #f8f9fa;
-        background:#f8f9fa;
-        color:#3c4043;
-        padding:10px 16px;
-        border-radius:5px;
-        cursor:pointer;
-      }
-      .pas-buttons button:hover {
-        border-color:#dadce0;
-      }
-      .pas-results {
-        display:none;
-        max-width:760px;
-        width:100%;
-        margin:30px auto;
-        padding:0 24px 30px;
-      }
-      .pas-status {
-        color:#70757a;
-        font-size:13px;
-        padding-bottom:17px;
-      }
-      .pas-result {
-        margin-bottom:27px;
-        max-width:650px;
-      }
-      .pas-result a {
-        display:block;
-        color:#1a0dab;
-        font-size:19px;
-        text-decoration:none;
-        margin:5px 0;
-      }
-      .pas-result a:hover {text-decoration:underline}
-      .pas-url {
-        color:#202124;
-        font-size:13px;
-      }
-      .pas-snippet {
-        color:#4d5156;
-        font-size:14px;
-        line-height:1.55;
-        margin-top:5px;
-      }
-      .pas-message {
-        color:#70757a;
-        font-size:14px;
-        padding:15px 0;
-      }
-      .pas-top {
-        padding:15px 22px;
-        border-bottom:1px solid #eee;
-      }
-      .pas-top .pas-logo {
-        font-size:25px;
-        letter-spacing:-1px;
-        margin:0;
-      }
-      @media(max-width:550px) {
-        .pas-form button {padding:10px}
-        .pas-results {padding:0 15px}
-      }
+      .pas-search{height:100%;overflow:auto;background:#fff;color:#202124;font:14px Arial,sans-serif}
+      .pas-home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px}
+      .pas-logo{font-size:clamp(48px,9vw,76px);font-weight:600;letter-spacing:-4px;margin-bottom:28px}
+      .pas-logo span:nth-child(1),.pas-logo span:nth-child(4){color:#4285f4}
+      .pas-logo span:nth-child(2),.pas-logo span:nth-child(6){color:#ea4335}
+      .pas-logo span:nth-child(3){color:#fbbc05}
+      .pas-logo span:nth-child(5){color:#34a853}
+      .pas-form{width:min(580px,100%);display:flex;align-items:center;border:1px solid #dfe1e5;border-radius:30px;padding:5px 9px 5px 17px;box-shadow:0 1px 6px rgba(32,33,36,.15);gap:8px}
+      .pas-form:hover,.pas-form:focus-within{box-shadow:0 2px 9px rgba(32,33,36,.22)}
+      .pas-form input{flex:1;min-width:0;border:0;outline:0;padding:11px 3px;font-size:16px;background:transparent;color:#202124;user-select:text}
+      .pas-form button{border:0;border-radius:22px;background:#4285f4;color:white;padding:11px 18px;cursor:pointer;font-weight:600}
+      .pas-form button:hover{background:#3367d6}
+      .pas-buttons{display:flex;gap:10px;margin-top:25px}
+      .pas-buttons button{border:1px solid #f8f9fa;background:#f8f9fa;color:#3c4043;padding:10px 16px;border-radius:5px;cursor:pointer}
+      .pas-buttons button:hover{border-color:#dadce0}
+      .pas-results{display:none;max-width:760px;width:100%;margin:30px auto;padding:0 24px 30px}
+      .pas-status{color:#70757a;font-size:13px;padding-bottom:17px}
+      .pas-result{margin-bottom:27px;max-width:650px}
+      .pas-result a{display:block;color:#1a0dab;font-size:19px;text-decoration:none;margin:5px 0}
+      .pas-result a:hover{text-decoration:underline}
+      .pas-url{color:#202124;font-size:13px}
+      .pas-snippet{color:#4d5156;font-size:14px;line-height:1.55;margin-top:5px}
+      .pas-message{color:#70757a;font-size:14px;padding:15px 0}
+      .pas-results-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+      .pas-results-head .pas-logo{font-size:28px;letter-spacing:-1px;margin:0}
+      .pas-results-head .pas-form{flex:1;min-width:min(100%,300px);max-width:580px}
+      @media(max-width:550px){.pas-form button{padding:10px}.pas-results{padding:0 15px}.pas-results-head .pas-form{min-width:100%}}
     </style>
-
     <div class="pas-search">
       <div class="pas-home">
-        <div class="pas-logo">
-          <span>P</span><span>A</span><span>S</span>
-          <span> </span><span>S</span><span>earch</span>
-        </div>
-
-        <form class="pas-form">
-          <input type="search" placeholder="Search the web..."
-            autocomplete="off" aria-label="Search the web">
-          <button type="submit">Search</button>
-        </form>
-
-        <div class="pas-buttons">
-          <button type="button" class="lucky">I'm Feeling Lucky</button>
-          <button type="button" class="home">Home</button>
-        </div>
+        <div class="pas-logo"><span>P</span><span>A</span><span>S</span><span> </span><span>S</span><span>earch</span></div>
+        <form class="pas-form"><input type="search" placeholder="Search the web..." autocomplete="off" aria-label="Search the web"><button type="submit">Search</button></form>
+        <div class="pas-buttons"><button type="button" class="lucky">I'm Feeling Lucky</button><button type="button" class="home">Home</button></div>
       </div>
-
       <div class="pas-results" aria-live="polite"></div>
     </div>
   `;
@@ -732,7 +609,7 @@ function duckduckgoApp(W) {
   const results = root.querySelector(".pas-results");
   const home = root.querySelector(".pas-home");
 
-  function message(text) {
+  function showMessage(text) {
     results.style.display = "block";
     results.replaceChildren();
     const p = document.createElement("div");
@@ -741,184 +618,96 @@ function duckduckgoApp(W) {
     results.append(p);
   }
 
-  function displayResults(items, query) {
+  function renderResults(items, query) {
     results.style.display = "block";
     results.replaceChildren();
 
+    const head = document.createElement("div");
+    head.className = "pas-results-head";
+    const logo = document.createElement("div");
+    logo.className = "pas-logo";
+    logo.innerHTML = '<span>P</span><span>A</span><span>S</span><span> </span><span>S</span><span>earch</span>';
+    const smallForm = document.createElement("form");
+    smallForm.className = "pas-form";
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.value = query;
+    searchInput.setAttribute("aria-label", "Search the web");
+    const searchButton = document.createElement("button");
+    searchButton.type = "submit";
+    searchButton.textContent = "Search";
+    smallForm.append(searchInput, searchButton);
+    smallForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      search(searchInput.value);
+    });
+    head.append(logo, smallForm);
+    results.append(head);
+
     const status = document.createElement("div");
     status.className = "pas-status";
-    status.textContent = `${items.length} results for "${query}"`;
+    status.textContent = items.length + ' results for "' + query + '"';
     results.append(status);
 
     for (const item of items) {
       if (!item || !item.url) continue;
-
       let url;
       try {
         url = new URL(item.url);
-        if (!["https:", "http:"].includes(url.protocol)) continue;
-      } catch {
-        continue;
-      }
+        if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+      } catch { continue; }
 
       const card = document.createElement("article");
       card.className = "pas-result";
-
       const domain = document.createElement("div");
       domain.className = "pas-url";
       domain.textContent = url.hostname;
-
       const link = document.createElement("a");
       link.href = url.href;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = item.title || url.hostname;
-
       const snippet = document.createElement("div");
       snippet.className = "pas-snippet";
       snippet.textContent = item.snippet || "";
-
       card.append(domain, link, snippet);
       results.append(card);
     }
 
-    if (!items.length) {
-      message("No readable results found. Try another search.");
-    }
+    if (!items.length) showMessage("No readable results found. Try another search.");
   }
 
   async function search(query) {
-    query = query.trim();
+    query = String(query || "").trim();
     if (!query) return;
-
     home.style.display = "none";
     results.style.display = "block";
     W.setTitle("PAS Search — " + query);
-    message("Searching the web...");
+    showMessage("Searching the web...");
 
     try {
-      const endpoint = WORKER_URL.replace(/\/+$/, "") +
-        "/search?q=" + encodeURIComponent(query);
-
-      const response = await fetch(endpoint, {
-        headers: { Accept: "application/json" }
-      });
-
+      const endpoint = WORKER_URL.replace(/\/$/, "") + "/search?q=" + encodeURIComponent(query);
+      const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Worker error " + response.status);
-      }
-
-      if (!Array.isArray(data.results)) {
-        throw new Error("Invalid search response.");
-      }
-
-      displayResults(data.results, query);
+      if (!response.ok) throw new Error(data.error || "Worker error " + response.status);
+      if (!Array.isArray(data.results)) throw new Error("Invalid search response.");
+      renderResults(data.results, query);
     } catch (error) {
-      message("Search failed: " + error.message);
+      showMessage("Search failed: " + (error.message || "Could not reach your search Worker."));
     }
   }
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", function(event) {
     event.preventDefault();
     search(input.value);
   });
-
-  root.querySelector(".home").onclick = () => {
+  root.querySelector(".home").onclick = function() {
     results.style.display = "none";
     home.style.display = "flex";
     input.value = "";
     W.setTitle("PAS Search");
   };
-
-  root.querySelector(".lucky").onclick = () => search(input.value);
-
-  input.focus();
-}
-
-  W.body.innerHTML = `<style>
-    .ddg{height:100%;display:flex;flex-direction:column;background:var(--el);color:var(--fg);font-family:var(--font);min-height:0}
-    .ddg-head{padding:15px 18px 12px;background:var(--card);border-bottom:1px solid var(--bd);flex-shrink:0}
-    .ddg-brand{font-size:22px;font-weight:750;margin-bottom:11px}.ddg-brand span{color:#de5833}
-    .ddg-form{display:flex;gap:8px}.ddg-form input{flex:1;min-width:0;padding:11px 13px;border-radius:9px;border:1px solid var(--bd);background:var(--el);color:var(--fg);outline:none;user-select:text}
-    .ddg-form input:focus,.ddg-config input:focus{border-color:var(--ac)}
-    .ddg button{border:1px solid var(--bd);border-radius:9px;padding:9px 12px;background:var(--hover);color:var(--fg);cursor:pointer}
-    .ddg-form button.primary{background:#de5833;border-color:#de5833;color:white;font-weight:650}
-    .ddg-toolbar{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;align-items:center}
-    .ddg-config{display:flex;gap:7px;margin-top:10px;align-items:center}.ddg-config input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--el);color:var(--fg)}
-    .ddg-note{font-size:11px;color:var(--mute);margin-top:8px;line-height:1.4}
-    .ddg-results{flex:1;min-height:0;overflow:auto;padding:16px 20px;background:var(--el)}
-    .ddg-status{font-size:12px;color:var(--mute);margin-bottom:12px}.ddg-result{padding:12px 0;border-bottom:1px solid var(--bd)}
-    .ddg-result a{color:var(--ac);font-size:16px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}.ddg-result a:hover{text-decoration:underline}
-    .ddg-url{font-size:11px;color:var(--mute);margin:4px 0;overflow-wrap:anywhere}.ddg-snippet{font-size:13px;line-height:1.5;color:var(--fg)}
-    .ddg-empty{color:var(--mute);font-size:13px;padding:18px 0}.ddg-small{font-size:11px;color:var(--mute)}
-    @media(max-width:560px){.ddg-head{padding:12px}.ddg-results{padding:12px}.ddg-config{flex-wrap:wrap}}
-  </style>
-  <div class="ddg">
-    <div class="ddg-head">
-      <div class="ddg-brand">🦆 <span>DuckDuckGo</span></div>
-      <form class="ddg-form"><input type="search" placeholder="Search the web with DuckDuckGo…" aria-label="Search DuckDuckGo" autocomplete="off"><button class="primary" type="submit">Search</button></form>
-      <div class="ddg-toolbar"><button type="button" class="back" title="Back">←</button><button type="button" class="forward" title="Forward">→</button><button type="button" class="home">Home</button><button type="button" class="open-ddg">Open DuckDuckGo ↗</button><span class="ddg-small">Search results appear inside PAS-OS</span></div>
-      <div class="ddg-config"><input type="url" class="worker-url" placeholder="Paste your Cloudflare Worker URL (ends in workers.dev)"><button type="button" class="save-worker">Save proxy</button></div>
-      <div class="ddg-note">Your search is sent to your Cloudflare Worker, which requests DuckDuckGo results and returns a readable results list. This is a search-results proxy, not a full anonymous browsing/VPN proxy. Search providers can occasionally block automated requests.</div>
-    </div>
-    <div class="ddg-results" aria-live="polite"><div class="ddg-empty">Set your Worker URL above, then search for anything.</div></div>
-  </div>`;
-  const root = W.body.querySelector('.ddg');
-  const form = root.querySelector('form');
-  const input = root.querySelector('input[type="search"]');
-  const workerInput = root.querySelector('.worker-url');
-  const results = root.querySelector('.ddg-results');
-  const workerKey = 'pasos.ddgWorkerUrl';
-  let workerUrl = localStorage.getItem(workerKey) || '';
-  let history = [], historyIndex = -1, currentQuery = '';
-  workerInput.value = workerUrl;
-  const setStatus = message => { results.replaceChildren(); const p=document.createElement('div'); p.className='ddg-status'; p.textContent=message; results.append(p); };
-  const showMessage = message => { results.replaceChildren(); const p=document.createElement('div'); p.className='ddg-empty'; p.textContent=message; results.append(p); };
-  const validWorker = value => { try { const u=new URL(value); return u.protocol==='https:' && (u.hostname.endsWith('.workers.dev') || u.hostname.includes('.workers.dev')); } catch { return false; } };
-  root.querySelector('.save-worker').onclick = () => {
-    const value=workerInput.value.trim().replace(/\/$/, '');
-    if (!validWorker(value)) return showMessage('Enter your deployed HTTPS Cloudflare Worker URL, for example https://your-worker.yourname.workers.dev');
-    workerUrl=value; localStorage.setItem(workerKey, workerUrl); showMessage('Proxy URL saved. You can now search DuckDuckGo here.');
-  };
-  const renderResults = (items, query) => {
-    results.replaceChildren();
-    const status=document.createElement('div'); status.className='ddg-status'; status.textContent=items.length ? `${items.length} results for “${query}”` : `No results found for “${query}”.`; results.append(status);
-    for (const item of items) {
-      if (!item || !item.url) continue;
-      let safe; try { safe=new URL(item.url); } catch { continue; }
-      if (!['http:','https:'].includes(safe.protocol)) continue;
-      const card=document.createElement('article'); card.className='ddg-result';
-      const link=document.createElement('a'); link.href=safe.href; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent=item.title || safe.hostname;
-      const url=document.createElement('div'); url.className='ddg-url'; url.textContent=safe.hostname + safe.pathname;
-      const snippet=document.createElement('div'); snippet.className='ddg-snippet'; snippet.textContent=item.snippet || '';
-      card.append(link,url,snippet); results.append(card);
-    }
-    if (!items.length) { const p=document.createElement('div'); p.className='ddg-empty'; p.textContent='DuckDuckGo returned no readable results. Try another search or open DuckDuckGo directly.'; results.append(p); }
-  };
-  const navigate = async (query, addHistory=true) => {
-    query=(query || '').trim(); if (!query) return showMessage('Type something above to search DuckDuckGo.');
-    if (!workerUrl) { workerInput.focus(); return showMessage('First paste your Cloudflare Worker URL above and click “Save proxy”.'); }
-    if (addHistory) { history=history.slice(0,historyIndex+1); history.push(query); historyIndex=history.length-1; }
-    currentQuery=query; input.value=query; W.setTitle('DuckDuckGo — '+query); setStatus('Searching DuckDuckGo…');
-    try {
-      const endpoint=new URL(workerUrl);
-      endpoint.pathname=endpoint.pathname.replace(/\/$/,'') + '/search';
-      endpoint.searchParams.set('q',query);
-      const response=await fetch(endpoint.href,{method:'GET',headers:{'Accept':'application/json'}});
-      const data=await response.json().catch(()=>({error:'The proxy returned an invalid response.'}));
-      if (!response.ok) throw new Error(data.error || `Proxy error (${response.status})`);
-      if (!Array.isArray(data.results)) throw new Error(data.error || 'The proxy response did not contain search results.');
-      renderResults(data.results,query);
-    } catch (error) { showMessage('Search failed: '+(error.message || 'Could not reach your Worker')+'. Check that the Worker is deployed and its allowed website origin includes https://olivergptreal.github.io.'); }
-  };
-  form.addEventListener('submit', e => { e.preventDefault(); navigate(input.value); });
-  root.querySelector('.home').onclick=()=>{ input.value=''; currentQuery=''; W.setTitle('DuckDuckGo'); showMessage('Enter a search above to get DuckDuckGo results inside PAS-OS.'); };
-  root.querySelector('.back').onclick=()=>{ if(historyIndex>0){historyIndex--;navigate(history[historyIndex],false);} };
-  root.querySelector('.forward').onclick=()=>{ if(historyIndex<history.length-1){historyIndex++;navigate(history[historyIndex],false);} };
-  root.querySelector('.open-ddg').onclick=()=>window.open(currentQuery ? 'https://duckduckgo.com/?q='+encodeURIComponent(currentQuery) : 'https://duckduckgo.com/','_blank','noopener,noreferrer');
-  if (workerUrl) showMessage('Proxy URL loaded. Search DuckDuckGo above.');
+  root.querySelector(".lucky").onclick = function() { search(input.value); };
   input.focus();
 }
 const NATIVE = { files: (W, a) => filesApp(W, a), trash: W => filesApp(W, null, true), settings: settingsApp, duckduckgo: duckduckgoApp };
