@@ -1,11 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en" data-tb="bottom" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OUS-OS</title>
+<title>Olive OS</title>
 <style>
-/* OUS-OS: all styles. Olive palette, rounded windows, floating taskbar and Start menu. */
+/* Olive OS: all styles. Olive palette, rounded windows, floating taskbar and Start menu. */
 :root{--bg:#0b100c;--el:#171d18;--card:#212a23;--hover:#2d382f;--bd:#34413a;--fg:#f4f7ef;--mute:#aab8a8;--dim:#7d8b7b;--ac:#7fae2f;--ac2:color-mix(in srgb,var(--ac),#fff 45%);--danger:#e5484d;--tb:48px;--tbw:68px;--glass:rgba(16,23,17,.88);--font:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:Consolas,'JetBrains Mono',Menlo,monospace}
 [data-theme=light]{--bg:#f2f5ee;--el:#fff;--card:#eef2e8;--hover:#e1e8d9;--bd:#cfd8c6;--fg:#142016;--mute:#4f5f50;--dim:#75836f;--ac2:color-mix(in srgb,var(--ac),#000 25%);--glass:rgba(244,248,239,.9)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -132,23 +133,23 @@ html[data-tb=bottom] #toasts{bottom:calc(var(--tb) + 12px)}html[data-tb=top] #to
   <div id="tray"><span id="net" title="Network">📶</span><span id="bat"></span><div id="clk"></div></div>
 </div>
 <div id="start">
-  <div class="st-rail"><button id="r-user" title="Account">👤</button><div class="sp"></div><button id="r-files" title="Files">📁</button><button id="r-set" title="Settings">⚙️</button><button id="r-lock" title="Lock">🔒</button><button id="r-pow" title="Restart">⏻</button></div>
+  <div class="st-rail"><button id="r-user" title="Account">👤</button><div class="sp"></div><button id="r-files" title="Files">📁</button><button id="r-set" title="Settings">⚙️</button><button id="r-blank" title="Open Olive OS in an about:blank tab">↗</button><button id="r-lock" title="Lock">🔒</button><button id="r-pow" title="Restart">⏻</button></div>
   <div class="st-l"><input id="sq" placeholder="Type here to search" autocomplete="off"><div id="slist"></div></div>
   <div class="st-r"><h3>Pinned</h3><div id="tiles"></div></div>
 </div>
 <div id="ctx"></div><div id="modal"></div><div id="toasts"></div>
 <div id="lock"><div id="lk-t"></div><div id="lk-d"></div><input id="lk-in" type="password" placeholder="Password" autocomplete="off"><div id="lk-m"></div></div>
-<div id="boot"><div class="logo"><i></i><i></i><i></i><i></i></div><div class="spin"></div><div id="bootMsg">OUS-OS</div></div>
+<div id="boot"><div class="logo"><i></i><i></i><i></i><i></i></div><div class="spin"></div><div id="bootMsg">Olive OS</div></div>
 
 <script>
 "use strict";
 /* ============================================================
-   OUS-OS core. One file: storage, files, windows, desktop,
+   Olive OS core. One file: storage, files, windows, desktop,
    taskbar, Start menu, lock screen, Files app, Settings.
    Other apps live in apps/ and plug in through APPS below.
    ============================================================ */
 const OS_REPO = "https://raw.githubusercontent.com/olivergptreal/PAS-OS/refs/heads/main/"; // where apps/ and upd.txt are fetched from
-const OS_VERSION = "12.9.2026 OUS YouTube support"; // release time; bump on every change
+const OS_VERSION = "12.10.2026 Olive OS GitHub refresh"; // release time; bump on every change
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -158,7 +159,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtSize = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-/* ---------- saved settings (localStorage, keys start with "ous.") ---------- */
+/* ---------- saved settings (legacy localStorage namespace retained for compatibility) ---------- */
 const LS = {
   get(k, d) { try { const v = localStorage.getItem("ous." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("ous." + k, JSON.stringify(v)); return true; } catch { return false; } },
@@ -351,7 +352,7 @@ const APPS = [
   { id: "settings", name: "Settings", icon: "⚙️", color: "#5c6b62", kind: "native", w: 820, h: 540, single: true },
   { id: "trash", name: "Recycle Bin", icon: "🗑️", color: "#5c6b62", kind: "native", w: 780, h: 480, single: true },
   { id: "duckduckgo", name: "Boogle Search", icon: "🔎", color: "#de5833", kind: "native", w: 1000, h: 680 },
-  { id: "github", name: "GitHub", icon: "🐙", color: "#24292f", kind: "mod", url: "apps/github.js", w: 1100, h: 700 },
+  { id: "github", name: "GitHub", icon: "🐙", color: "#24292f", kind: "native", w: 1120, h: 720 },
   { id: "notes", name: "Notes", icon: "📝", color: "#e0a526", kind: "mod", url: "apps/notes.js", w: 780, h: 540 },
   { id: "calculator", name: "Calculator", icon: "🧮", color: "#3f6e8c", kind: "mod", url: "apps/calculator.js", w: 330, h: 520 },
   { id: "clock", name: "Clock", icon: "🕐", color: "#4a6fa5", kind: "mod", url: "apps/clock.js", w: 460, h: 520 },
@@ -375,7 +376,7 @@ const APPS = [
 const allApps = () => [...APPS, ...cfg.web.map(w => ({ id: w.id, name: w.name, icon: "🌐", color: "#4a6fa5", kind: "web", url: w.url, w: 1000, h: 680 }))];
 const appById = id => allApps().find(a => a.id === id);
 
-async function getText(path) { // built-in files: from the repo (or from inside OUS-OS.html when it is the single file), else next to the page
+async function getText(path) { // built-in files: from the repo (or from inside Olive OS.html when it is the single file), else next to the page
   for (const u of [OS_REPO + path, path]) { try { const r = await fetch(u, { cache: "no-cache" }); if (r.ok) return await r.text(); } catch {} }
   throw new Error("Couldn't load " + path);
 }
@@ -544,7 +545,7 @@ function settingsApp(W, page) {
       pg.innerHTML = `<h2>Taskbar</h2><label>Position<select id="tp"><option value="bottom">Bottom</option><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option></select></label><p class="n">The taskbar holds the Start button, search, your open windows, the clock and the network and battery icons.</p>`;
       $("#tp", pg).value = cfg.tb; $("#tp", pg).onchange = e => { set("tb", e.target.value); applyLook(); };
     } else if (cur === "user") {
-      pg.innerHTML = `<h2>Account</h2><label>Your name<input type="text" id="nm" value="${esc(cfg.name)}"></label><h3>Lock screen password</h3><p class="n">${cfg.pwHash ? "A password is set. OUS-OS asks for it when it starts and when you press Lock." : "No password yet. Set one to get a lock screen when OUS-OS starts."}</p><label><input type="password" id="pw" placeholder="${cfg.pwHash ? "New password" : "Password"}"><span><button class="b pri" id="sp">${cfg.pwHash ? "Change" : "Set"}</button> ${cfg.pwHash ? '<button class="b dg" id="rp">Remove</button>' : ""}</span></label><p class="n">The password only locks this screen; it doesn't encrypt your files, and anyone with access to this browser can still reach them.</p>`;
+      pg.innerHTML = `<h2>Account</h2><label>Your name<input type="text" id="nm" value="${esc(cfg.name)}"></label><h3>Lock screen password</h3><p class="n">${cfg.pwHash ? "A password is set. Olive OS asks for it when it starts and when you press Lock." : "No password yet. Set one to get a lock screen when Olive OS starts."}</p><label><input type="password" id="pw" placeholder="${cfg.pwHash ? "New password" : "Password"}"><span><button class="b pri" id="sp">${cfg.pwHash ? "Change" : "Set"}</button> ${cfg.pwHash ? '<button class="b dg" id="rp">Remove</button>' : ""}</span></label><p class="n">The password only locks this screen; it doesn't encrypt your files, and anyone with access to this browser can still reach them.</p>`;
       $("#nm", pg).onchange = e => set("name", e.target.value.trim() || "Owner");
       $("#sp", pg).onclick = async () => { const v = $("#pw", pg).value; if (v.length < 3) return toast("Password", "Use at least 3 characters."); set("pwHash", await hashPw(v)); toast("Password", "Saved."); show(); };
       if (cfg.pwHash) $("#rp", pg).onclick = () => { set("pwHash", null); show(); };
@@ -554,7 +555,7 @@ function settingsApp(W, page) {
       for (const w of cfg.web) { const r = document.createElement("label"); r.innerHTML = `<span>🌐 ${esc(w.name)} <small style="color:var(--dim)">${esc(w.url)}</small></span><button class="b dg">Remove</button>`; $("button", r).onclick = () => { cfg.web = cfg.web.filter(x => x !== w); cfg.pins = cfg.pins.filter(x => x !== w.id); cfg.desk = cfg.desk.filter(x => x !== w.id); saveCfg(); renderDesktop(); show(); }; $("#wl", pg).append(r); }
     } else {
       let q = {}; try { q = await navigator.storage.estimate(); } catch {}
-      pg.innerHTML = `<h2>System</h2><h3 style="margin-top:0">About</h3><p>OUS-OS version ${esc(OS_VERSION)}</p><h3>Storage</h3><p class="n">Files: ${fmtSize(fs.usage())}${q.quota ? " · browser total " + fmtSize(q.usage || 0) + " of " + fmtSize(q.quota) : ""}</p>${q.quota ? `<div class="bar2"><i style="width:${Math.min(100, (q.usage || 0) / q.quota * 100)}%"></i></div>` : ""}<h3>What's new</h3><pre id="wn">Loading…</pre><h3>Reset</h3><button class="b dg" id="rs">Delete everything and start over</button>`;
+      pg.innerHTML = `<h2>System</h2><h3 style="margin-top:0">About</h3><p>Olive OS version ${esc(OS_VERSION)}</p><h3>Storage</h3><p class="n">Files: ${fmtSize(fs.usage())}${q.quota ? " · browser total " + fmtSize(q.usage || 0) + " of " + fmtSize(q.quota) : ""}</p>${q.quota ? `<div class="bar2"><i style="width:${Math.min(100, (q.usage || 0) / q.quota * 100)}%"></i></div>` : ""}<h3>What's new</h3><pre id="wn">Loading…</pre><h3>Reset</h3><button class="b dg" id="rs">Delete everything and start over</button>`;
       getText("upd.txt").then(t => { $("#wn", pg).textContent = t.trim(); }).catch(() => { $("#wn", pg).textContent = "Couldn't load the update notes."; });
       $("#rs", pg).onclick = async () => { if (await askYes("Delete everything?", "This removes your files, settings and app data from this browser. It can't be undone.", "Delete everything")) { await fs.wipe(); Object.keys(localStorage).filter(k => k.startsWith("ous.")).forEach(k => localStorage.removeItem(k)); location.reload(); } };
     }
@@ -639,7 +640,7 @@ function duckduckgoApp(W) {
           <button type="button" class="ous-youtube" title="Search and play YouTube videos">▶ YouTube</button>
           <form><input aria-label="Web address or search" spellcheck="false"><button type="submit">Go</button></form>
         </div>
-        <div class="ous-browsernote">Opened inside OUS-OS. Some websites may block embedded viewing. Use ▶ YouTube to search and play videos here.</div>
+        <div class="ous-browsernote">Opened inside Olive OS. Some websites may block embedded viewing. Use ▶ YouTube to search and play videos here.</div>
         <div class="ous-browsercontent" style="flex:1;min-height:0;display:flex;flex-direction:column">
           <iframe class="ous-browserframe" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           <div class="ous-youtube-results" style="display:none;overflow:auto;padding:18px;background:#fff"></div>
@@ -846,7 +847,104 @@ function duckduckgoApp(W) {
   root.querySelector(".lucky").onclick = function() { search(input.value); };
   input.focus();
 }
-const NATIVE = { files: (W, a) => filesApp(W, a), trash: W => filesApp(W, null, true), settings: settingsApp, duckduckgo: duckduckgoApp };
+
+/* ---------- GitHub app: readable, GitHub-inspired public profile/repository browser ---------- */
+async function githubApp(W) {
+  const root = W.body;
+  root.innerHTML = `<style>
+  .gh{height:100%;display:flex;flex-direction:column;background:#0d1117;color:#e6edf3;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:text}
+  .gh *{box-sizing:border-box}.gh button,.gh input{font:inherit}
+  .gh-top{height:54px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid #30363d;background:#010409;flex-shrink:0}
+  .gh-mark{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f0f6fc;color:#0d1117;font-size:22px;font-weight:800}
+  .gh-brand{font-size:17px;font-weight:650;color:#f0f6fc}.gh-search{flex:1;max-width:520px;margin-left:8px}
+  .gh-search input{width:100%;padding:8px 12px;border:1px solid #30363d;border-radius:7px;background:#0d1117;color:#e6edf3;outline:none}
+  .gh-search input:focus{border-color:#2f81f7;box-shadow:0 0 0 2px #2f81f733}
+  .gh-main{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr)}
+  .gh-side{border-right:1px solid #30363d;padding:18px 12px;overflow:auto}
+  .gh-side h4{font-size:12px;color:#8b949e;text-transform:uppercase;letter-spacing:.05em;margin:8px 9px 10px}
+  .gh-nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;color:#e6edf3;cursor:pointer;font-size:14px}
+  .gh-nav:hover,.gh-nav.active{background:#21262d}.gh-nav.active{font-weight:600}
+  .gh-content{overflow:auto;padding:24px 28px}.gh-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .gh-avatar{width:54px;height:54px;border-radius:50%;background:#21262d;object-fit:cover}
+  .gh-heading h2{font-size:22px;font-weight:600}.gh-heading p{color:#8b949e;margin-top:3px}
+  .gh-card{border:1px solid #30363d;border-radius:7px;padding:16px;margin-bottom:14px;background:#0d1117}
+  .gh-card h3{font-size:16px;margin-bottom:8px}.gh-muted{color:#8b949e;line-height:1.5}
+  .gh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .gh-repo{border:1px solid #30363d;border-radius:7px;padding:14px;min-width:0}
+  .gh-repo a,.gh-link{color:#58a6ff;text-decoration:none;font-weight:600}.gh-repo a:hover,.gh-link:hover{text-decoration:underline}
+  .gh-repo p{color:#8b949e;margin:9px 0;line-height:1.45;overflow-wrap:anywhere}
+  .gh-meta{display:flex;gap:14px;flex-wrap:wrap;color:#8b949e;font-size:12px}
+  .gh-btn{border:1px solid #30363d;border-radius:6px;background:#21262d;color:#e6edf3;padding:7px 12px;cursor:pointer}
+  .gh-btn:hover{background:#30363d}.gh-status{padding:10px 0;color:#8b949e}.gh-error{color:#ff7b72}
+  .gh-tabs{display:flex;gap:18px;border-bottom:1px solid #30363d;margin:0 0 18px}
+  .gh-tab{padding:10px 2px;color:#8b949e;cursor:pointer;border-bottom:2px solid transparent}
+  .gh-tab.active{color:#e6edf3;border-bottom-color:#f78166}
+  @media(max-width:650px){.gh-main{grid-template-columns:1fr}.gh-side{display:none}.gh-content{padding:16px}.gh-top{padding:0 10px}}
+  </style>
+  <div class="gh">
+    <header class="gh-top"><div class="gh-mark">●</div><div class="gh-brand">GitHub</div>
+      <div class="gh-search"><input class="gh-query" aria-label="Search GitHub" placeholder="Search username or owner/repository…"></div>
+      <button class="gh-btn gh-go">Search</button>
+    </header>
+    <div class="gh-main">
+      <aside class="gh-side"><h4>Explore</h4>
+        <div class="gh-nav active" data-view="overview">⌂ &nbsp; Overview</div>
+        <div class="gh-nav" data-view="repos">▤ &nbsp; Repositories</div>
+        <div class="gh-nav" data-view="stars">☆ &nbsp; Starred projects</div>
+        <h4 style="margin-top:26px">Quick links</h4>
+        <a class="gh-nav" href="https://github.com" target="_blank" rel="noopener">↗ &nbsp; GitHub website</a>
+      </aside>
+      <main class="gh-content"><div class="gh-status">Loading GitHub…</div></main>
+    </div>
+  </div>`;
+  const $g = q => root.querySelector(q), content = $g(".gh-content"), query = $g(".gh-query");
+  let currentUser = "olivergptreal", currentRepos = [], view = "overview";
+  const escGH = x => String(x ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const api = async path => {
+    const r = await fetch("https://api.github.com" + path, {headers:{"Accept":"application/vnd.github+json"}});
+    if (!r.ok) throw new Error(r.status === 404 ? "User or repository not found." : r.status === 403 ? "GitHub's public API rate limit was reached. Try again later." : "GitHub returned HTTP " + r.status + ".");
+    return r.json();
+  };
+  function repoCards(repos) {
+    if (!repos.length) return `<p class="gh-muted">No public repositories found.</p>`;
+    return `<div class="gh-grid">${repos.map(r=>`<article class="gh-repo"><a href="${escGH(r.html_url)}" target="_blank" rel="noopener">${escGH(r.name)}</a><p>${escGH(r.description || "No description provided.")}</p><div class="gh-meta"><span>● ${escGH(r.language || "Other")}</span><span>☆ ${r.stargazers_count}</span><span>⑂ ${r.forks_count}</span></div></article>`).join("")}</div>`;
+  }
+  function drawUser(user) {
+    const tabs = `<div class="gh-tabs"><div class="gh-tab ${view==="overview"?"active":""}" data-view="overview">Overview</div><div class="gh-tab ${view==="repos"?"active":""}" data-view="repos">Repositories <span class="gh-muted">${currentRepos.length}</span></div><div class="gh-tab ${view==="stars"?"active":""}" data-view="stars">Starred projects</div></div>`;
+    let body = "";
+    if(view==="repos") body = repoCards(currentRepos);
+    else if(view==="stars") body = `<p class="gh-muted">Public starred projects are not loaded in this lightweight view yet.</p>`;
+    else body = `<section class="gh-card"><h3>About</h3><p class="gh-muted">${escGH(user.bio || "This user hasn't added a bio.")}</p><p class="gh-muted" style="margin-top:10px">📍 ${escGH(user.location || "Location not specified")} &nbsp; · &nbsp; <a class="gh-link" href="${escGH(user.html_url)}" target="_blank" rel="noopener">View full profile ↗</a></p></section><h3 style="font-size:16px;margin:18px 0 12px">Popular repositories</h3>${repoCards(currentRepos.slice(0,6))}`;
+    content.innerHTML = `<div class="gh-heading"><img class="gh-avatar" src="${escGH(user.avatar_url)}" alt=""><div><h2>${escGH(user.name || user.login)}</h2><p>${escGH(user.login)}</p></div></div><div class="gh-meta" style="margin-bottom:18px"><span>👥 ${user.followers} followers</span><span>Following ${user.following}</span><span>▤ ${user.public_repos} public repositories</span></div>${tabs}${body}`;
+    content.querySelectorAll("[data-view]").forEach(el=>el.onclick=()=>{view=el.dataset.view;drawUser(user);});
+  }
+  async function load(q) {
+    const val=(q||"olivergptreal").trim(); if(!val)return;
+    content.innerHTML='<div class="gh-status">Loading public GitHub information…</div>';
+    try {
+      if(val.includes("/")) {
+        const [owner, ...rest]=val.split("/"), repoName=rest.join("/");
+        const repo=await api("/repos/"+encodeURIComponent(owner)+"/"+encodeURIComponent(repoName));
+        const ownerData=repo.owner;
+        currentUser=owner;
+        currentRepos=[repo]; view="repos";
+        content.innerHTML=`<div class="gh-heading"><img class="gh-avatar" src="${escGH(ownerData.avatar_url)}"><div><h2>${escGH(ownerData.login)} / ${escGH(repo.name)}</h2><p>Public repository</p></div></div><section class="gh-card"><h3>${escGH(repo.description||"No description provided.")}</h3><p class="gh-muted">${escGH(repo.language||"Language not specified")} · ☆ ${repo.stargazers_count} stars · ⑂ ${repo.forks_count} forks</p><p style="margin-top:14px"><a class="gh-link" href="${escGH(repo.html_url)}" target="_blank" rel="noopener">Open repository on GitHub ↗</a></p></section><section class="gh-card"><h3>Repository details</h3><p class="gh-muted">Default branch: ${escGH(repo.default_branch)} · Open issues: ${repo.open_issues_count} · Updated: ${new Date(repo.updated_at).toLocaleDateString()}</p></section>`;
+        return;
+      }
+      const user=await api("/users/"+encodeURIComponent(val));
+      currentUser=user.login;
+      currentRepos=await api("/users/"+encodeURIComponent(user.login)+"/repos?sort=updated&per_page=30");
+      currentRepos.sort((a,b)=>b.stargazers_count-a.stargazers_count);
+      view="overview"; drawUser(user);
+    } catch(e) { content.innerHTML=`<div class="gh-status gh-error">${escGH(e.message||e)}</div><p class="gh-muted">Try a GitHub username such as <b>octocat</b> or a repository such as <b>octocat/Hello-World</b>.</p>`; }
+  }
+  $g(".gh-go").onclick=()=>load(query.value);
+  query.onkeydown=e=>{if(e.key==="Enter")load(query.value);};
+  root.querySelectorAll(".gh-side [data-view]").forEach(el=>el.onclick=()=>{view=el.dataset.view;if(currentRepos.length){const fake={login:currentUser,name:currentUser,avatar_url:"https://github.com/"+currentUser+".png",followers:"—",following:"—",public_repos:currentRepos.length,html_url:"https://github.com/"+currentUser};drawUser(fake);}});
+  await load("olivergptreal");
+}
+
+const NATIVE = { files: (W, a) => filesApp(W, a), trash: W => filesApp(W, null, true), settings: settingsApp, duckduckgo: duckduckgoApp, github: githubApp };
 
 /* ---------- look: theme, accent, wallpaper, taskbar position ---------- */
 function applyLook() {
@@ -898,13 +996,27 @@ function buildStart() {
   for (const id of cfg.pins) { const a = appById(id); if (!a) continue; const d = document.createElement("div"); d.className = "tile"; d.style.background = a.color; d.innerHTML = `<span class="g">${a.icon}</span>${esc(a.name)}`; d.onclick = () => launch(id); d.oncontextmenu = e => { e.preventDefault(); appMenu(a, e.clientX, e.clientY); }; t.append(d); }
   drawList();
 }
+
+function openOliveBlank() {
+  closeStart();
+  const tab = window.open("about:blank", "_blank");
+  if (!tab) { toast("Popup blocked", "Allow pop-ups for this site, then try again."); return; }
+  try {
+    const safeUrl = location.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    tab.document.open();
+    tab.document.write(`<!doctype html><html><head><title>Olive OS</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;overflow:hidden;background:#0b100c}iframe{display:block}</style></head><body><iframe title="Olive OS" src="${safeUrl}" allow="fullscreen; autoplay; camera; microphone; clipboard-write; gamepad"></iframe></body></html>`);
+    tab.document.close();
+  } catch (e) { toast("Couldn't open blank tab", e.message || "Your browser blocked the page."); }
+}
+
 $("#sbtn").onclick = () => startEl.classList.contains("open") ? closeStart() : openStart();
 $("#search").onclick = () => openStart();
 sq.oninput = drawList; sq.onkeydown = e => { if (e.key === "Enter") { const a = allApps().filter(a => a.name.toLowerCase().includes(sq.value.trim().toLowerCase())).sort((x, y) => x.name.localeCompare(y.name))[0]; if (a) launch(a.id); } if (e.key === "Escape") closeStart(); };
 addEventListener("pointerdown", e => { if (startEl.classList.contains("open") && !startEl.contains(e.target) && !e.target.closest("#sbtn,#search")) closeStart(); }, true);
 $("#r-files").onclick = () => launch("files"); $("#r-set").onclick = () => launch("settings"); $("#r-user").onclick = () => launch("settings", "user");
+$("#r-blank").onclick = openOliveBlank;
 $("#r-lock").onclick = () => { closeStart(); lockNow(); };
-$("#r-pow").onclick = async () => { closeStart(); if (await askYes("Restart OUS-OS?", "Open windows will close.", "Restart")) location.reload(); };
+$("#r-pow").onclick = async () => { closeStart(); if (await askYes("Restart Olive OS?", "Open windows will close.", "Restart")) location.reload(); };
 $("#tb").oncontextmenu = e => { if (e.target.closest(".task")) return; e.preventDefault(); menu(e.clientX, e.clientY, [["Task list: close all windows", () => [...wins.values()].forEach(closeWin)], ["Taskbar settings", () => launch("settings", "taskbar")], ["Settings", () => launch("settings")]]); };
 
 /* ---------- lock screen ---------- */
@@ -938,7 +1050,7 @@ addEventListener("contextmenu", e => { if (!e.target.closest("input,textarea,[co
   if (!LS.get("seedOliver", false)) { LS.set("seedOliver", true); if (!cfg.pins.includes("oliver")) cfg.pins.unshift("oliver"); if (!cfg.desk.includes("oliver")) cfg.desk.unshift("oliver"); saveCfg(); renderDesktop(); buildStart(); } // one-time: put Oliver GPT on the desktop and Start
   if (cfg.pwHash) lockNow();
   await sleep(700); $("#boot").classList.add("hide"); setTimeout(() => $("#boot").remove(), 600);
-  if (!LS.get("welcomed", false)) { LS.set("welcomed", true); toast("Welcome to OUS-OS", "Open the Start menu to find your apps."); }
+  if (!LS.get("welcomed", false)) { LS.set("welcomed", true); toast("Welcome to Olive OS", "Open the Start menu to find your apps."); }
 })();
 </script>
 </body>
