@@ -118,7 +118,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
 </style>
 <main class="apps">
-  <a class="card" style="--c:#8b6cf0" href="#" data-launch-url="https://olivergptreal.github.io/PAS-OS/" data-launch-title="Olive OS" data-k="1">
+  <a class="card" style="--c:#8b6cf0" href="#" data-launch-url="https://olivergptreal.github.io/PAS-OS/index.html" data-launch-title="Olive OS" data-k="1">
     <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h3"/></svg></span>
     <h2>Olive OS</h2><p>The desktop in your browser. Apps, files and AI.</p>
     <span class="row">Launch <kbd>1</kbd></span>
@@ -133,7 +133,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <h2>OUS Radio</h2><p>Original music, made live in your browser.</p>
     <span class="row">Listen <kbd>3</kbd></span>
   </a>
-  <a class="card" style="--c:#5aa9f0" href="#" data-launch-url="https://olivergptreal.github.io/PAS-OS/chat/" data-launch-title="OUS Chat" data-k="4">
+  <a class="card" style="--c:#5aa9f0" href="#" data-launch-url="https://olivergptreal.github.io/PAS-OS/index.htmlchat/" data-launch-title="OUS Chat" data-k="4">
     <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span>
     <h2>OUS Chat</h2><p>One open room. Everyone gets a user number.</p>
     <span class="row"><span class="live">Live</span><kbd>4</kbd></span>
@@ -233,15 +233,38 @@ const GAMES = [{"id": "afterlight", "t": "AFTERLIGHT", "g": "Roguelite", "b": "S
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const gUrl=g=>g.id==='olivecord'?(g.u||ARCH+'games/'+g.id+'.html'):'./games/'+g.id+'.html';
 
-  // Open apps and games inside a fresh about:blank tab, with the destination
-  // displayed in an iframe rather than navigating the tab to the destination.
-  function openInBlank(url,title){
+  // Open every item in a fresh about:blank tab.
+  // Local games are fetched and written directly into that tab (no nested iframe).
+  // External apps such as Olive OS are shown in a full-window iframe wrapper.
+  async function openInBlank(url,title){
     let target;
     try{
       const parsed=new URL(url,location.href);
       if(!['http:','https:'].includes(parsed.protocol)) throw new Error('Unsupported URL');
       target=window.open('about:blank','_blank');
       if(!target){toast('Allow pop-ups to launch '+(title||'this app'));return;}
+
+      const isLocalGame = parsed.origin===location.origin && /\/games\/[^/]+\.html$/i.test(parsed.pathname);
+
+      if(isLocalGame){
+        target.document.open();
+        target.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loading game…</title><style>body{margin:0;background:#080a10;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100vh}</style></head><body>Loading '+String(title||'game').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'…</body></html>');
+        target.document.close();
+
+        const response=await fetch(parsed.href,{cache:'no-store'});
+        if(!response.ok) throw new Error('Game file returned HTTP '+response.status+' — '+parsed.pathname);
+        let source=await response.text();
+        const base='<base href="'+parsed.href.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">';
+        if(/<head[^>]*>/i.test(source)) source=source.replace(/<head([^>]*)>/i,'<head$1>'+base);
+        else source=base+source;
+        if(target.closed)return;
+        target.document.open();
+        target.document.write(source);
+        target.document.close();
+        try{target.document.title=(title||'OUS Game')+' · OUS';}catch(_){}
+        return;
+      }
+
       const doc=target.document;
       doc.open();
       doc.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07080c}iframe{display:block;width:100%;height:100%;border:0;background:#07080c}</style></head><body></body></html>');
@@ -255,8 +278,14 @@ const GAMES = [{"id": "afterlight", "t": "AFTERLIGHT", "g": "Roguelite", "b": "S
       frame.referrerPolicy='strict-origin-when-cross-origin';
       doc.body.appendChild(frame);
     }catch(err){
-      if(target&&!target.closed)target.close();
-      toast('Could not launch '+(title||'this app'));
+      if(target&&!target.closed){
+        try{
+          target.document.open();
+          target.document.write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Could not load</title><body style="margin:0;padding:32px;background:#080a10;color:#fff;font:16px system-ui"><h2>Could not load '+String(title||'this game').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(err.message||err).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p>Check that the game file and its folders were uploaded to the same GitHub Pages site as OUS Hub.</p></body>');
+          target.document.close();
+        }catch(_){target.close();}
+      }
+      toast('Could not launch '+(title||'this app')+': '+(err.message||'check the game files'));
       console.error('OUS launch error:',err);
     }
   }
@@ -284,8 +313,8 @@ const GAMES = [{"id": "afterlight", "t": "AFTERLIGHT", "g": "Roguelite", "b": "S
 
   /* ---------- search */
   const apps=[
-    {n:'Olive OS',c:'#8b6cf0',k:'desktop operating system apps ai files',u:'https://olivergptreal.github.io/PAS-OS/',x:1},
-    {n:'OUS Chat',c:'#5aa9f0',k:'chat room messages talk live',u:'https://olivergptreal.github.io/PAS-OS/chat/',x:1},
+    {n:'Olive OS',c:'#8b6cf0',k:'desktop operating system apps ai files',u:'https://olivergptreal.github.io/PAS-OS/index.html',x:1},
+    {n:'OUS Chat',c:'#5aa9f0',k:'chat room messages talk live',u:'https://olivergptreal.github.io/PAS-OS/index.htmlchat/',x:1},
     {n:'OUS Radio',c:'#f06c9b',k:'music radio songs listen',u:'#radio'},
     {n:'Olive GPT Archive',c:'#c6f24e',k:'archive games library',u:ARCH,x:1},
     ...GAMES.map(g=>({n:g.t,c:'#c6f24e',k:g.g+' game '+g.b,u:gUrl(g),x:1,s:g.g}))
